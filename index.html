@@ -678,7 +678,7 @@
       </el-table-column>
     </el-table>
     <div class="std-note">
-      <div>· <strong>定性</strong> 项目：检验报告录入时直接下拉选择「合格 / 不合格」，此处填写文字判定要求即可。</div>
+      <div>· <strong>定性</strong> 项目：检验报告录入时直接「合格 / 不合格」，此处填写文字判定要求即可。</div>
       <div>· <strong>定量</strong> 项目：必须填写最小值和最大值（可填单位）；检验报告录入实测值后，系统按该范围自动判定合格 / 不合格。</div>
     </div>
     <template #footer>
@@ -708,7 +708,7 @@
           <el-option v-for="s in stdOptions" :key="s.id"
                      :label="s.code+' · '+s.name+'（'+s.itemList.length+'项'+(s.material===currentTask.materialName?' · 匹配物料':'')+'）'" :value="s.id" />
         </el-select>
-        <span class="std-bar-tip">检验项目按所选标准生成：定性项下拉选择合格/不合格；定量项录入实测值，按最小~最大值范围自动判定</span>
+        <span class="std-bar-tip">检验项目按所选标准生成：定性项合格/不合格；定量项录入实测值，按最小~最大值范围自动判定</span>
       </div>
 
       <el-divider content-position="left">{{ reportEnabled?'检验项目明细（多样本录入）':'检验项目明细' }}</el-divider>
@@ -811,7 +811,7 @@
         <el-table-column label="实际值 / 检验结论" min-width="200">
           <template #default="{row}">
             <el-select v-if="row.itemType==='qualitative'" v-model="row.actualValue" size="small" :disabled="detailCompleted"
-                       placeholder="下拉选择合格 / 不合格" style="width:100%" @change="onQualitativeChange(row)">
+                       placeholder="合格 / 不合格" style="width:100%" @change="onQualitativeChange(row)">
               <el-option label="合格" value="pass" />
               <el-option label="不合格" value="fail" />
             </el-select>
