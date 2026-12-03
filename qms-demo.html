@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html data-page-node-id="Sjs276IITQlCD91yW76qYG" lang="zh-CN">
+<head data-page-node-id="B55fCyk3XdU51RGIp7V3AC">
+<meta data-page-node-id="SfoJT6Q5OFpZya9MjZuQOT" charset="UTF-8">
+<meta data-page-node-id="elmBi7bXPoW6L1DmP60cRR" content="width=device-width, initial-scale=1.0" name="viewport">
+<title data-page-node-id="VFtkTDfT2MQeg5lSLccJa6" data-pnid-children="u4kL8AU4SxzE40kuhnZELj">QMS 质量管理系统 · 单文件演示</title>
+<link data-page-node-id="FWch2DrAJZVCZaxVtM63yD" href="https://cdn.jsdelivr.net/npm/element-plus@2/dist/index.css" rel="stylesheet">
+<link data-page-node-id="ZfUvVMI0XWwVlc5yhgHCWl" href="https://cdn.jsdelivr.net/npm/element-plus@2/theme-chalk/dark/css-vars.css" rel="stylesheet">
+<style data-page-node-id="nt9l9BrEZpzh11865xuonq" data-pnid-children="lSXIuCf22bYBvFEgAI6KpK">
+  :root{
+    --el-color-primary:#1890ff;
+    --el-color-primary-light-3:#40a9ff;
+    --el-color-primary-light-5:#69c0ff;
+    --el-color-primary-light-7:#91d5ff;
+    --el-color-primary-light-9:#e6f7ff;
+    --el-color-primary-dark-2:#096dd9;
+    --el-color-success:#52c41a;
+    --el-color-warning:#faad14;
+    --el-color-danger:#ff4d4f;
+    --el-border-radius-base:3px;
+    --qms-sidebar:#ffffff;
+    --qms-page:#f0f2f5;
+    --qms-card:#fff;
+    --qms-border:#f0f0f0;
+    --qms-muted-bg:#fafafa;
+    --qms-text:#262626;
+    --qms-text-strong:#595959;
+    --qms-text-secondary:#8c8c8c;
+    --qms-card-shadow:0 1px 2px 0 rgba(0,0,0,.03);
+    --app-font:'STZhongsong','华文中宋','Zhongsong','Songti SC','STSong','SimSun',serif;
+  }
+  /* ---------- 暗黑主题（Ant Design Dark 配色） ---------- */
+  html.dark{
+    --qms-page:#141414;
+    /* 暗黑下菜单栏与主页面使用同一个暗黑底色，不再保留深蓝块 */
+    --qms-sidebar:#141414;
+    --qms-card:#1f1f1f;
+    --qms-border:#303030;
+    --qms-muted-bg:#262626;
+    --qms-text:rgba(255,255,255,.85);
+    --qms-text-strong:rgba(255,255,255,.65);
+    --qms-text-secondary:rgba(255,255,255,.45);
+    --qms-card-shadow:0 1px 2px 0 rgba(0,0,0,.4);
+    /* 暗黑下主色的"浅色梯度"应向深色混合，避免刺眼亮块 */
+    --el-color-primary-light-3:#125b96;
+    --el-color-primary-light-5:#0f4572;
+    --el-color-primary-light-7:#0c3050;
+    --el-color-primary-light-9:#0a1f33;
+    --el-color-primary-dark-2:#40a9ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body,#app{height:100%}
+  body{
+    font-family:var(--app-font);
+    font-size:14px;color:var(--qms-text);background:var(--qms-page);
+  }
+  /* Element Plus 组件字体跟随全局字体 */
+  :root{--el-font-family:var(--app-font);}
+  /* 原生表单控件被浏览器 UA 样式强制为 Arial，强制继承全局字体 */
+  button,input,textarea,select{font-family:inherit;}
+  [v-cloak]{display:none}
+  .basic-layout{display:flex;height:100vh;overflow:hidden}
+
+  /* ---------- 侧边栏 ---------- */
+  .sidebar{
+    width:240px;flex-shrink:0;background:var(--qms-sidebar);
+    border-right:1px solid var(--qms-border);
+    display:flex;flex-direction:column;transition:width .28s ease;overflow:hidden;
+  }
+  .sidebar.collapsed{width:64px}
+  .sidebar-logo{
+    height:56px;flex-shrink:0;display:flex;align-items:center;gap:10px;
+    padding:0 20px;border-bottom:1px solid var(--qms-border);white-space:nowrap;
+  }
+  .logo-icon{
+    width:30px;height:30px;flex-shrink:0;border-radius:6px;background:#1890ff;
+    color:#fff;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;
+  }
+  .logo-text{color:var(--qms-text);font-size:16px;font-weight:600;letter-spacing:.5px}
+  .sidebar .el-menu{flex:1;border-right:none;overflow-y:auto;overflow-x:hidden}
+  .sidebar .el-menu-item,.sidebar .el-sub-menu__title{height:44px;line-height:44px}
+  .sidebar .el-menu--collapse .el-menu-item,.sidebar .el-menu--collapse .el-sub-menu__title{width:64px}
+  .sidebar::-webkit-scrollbar,.sidebar .el-menu::-webkit-scrollbar{width:0}
+  /* ---------- 高亮主题：菜单栏白色，选中项淡蓝底 + 主色文字（Ant Design Pro 亮色菜单） ---------- */
+  .sidebar .el-menu-item:hover,
+  .sidebar .el-sub-menu__title:hover{background-color:var(--qms-muted-bg) !important}
+  .sidebar .el-menu-item.is-active{background-color:var(--el-color-primary-light-9)}
+  /* ---------- 暗黑主题：菜单栏与主页面同为暗黑色 ---------- */
+  html.dark .sidebar{border-right:1px solid var(--qms-border)}
+  html.dark .sidebar .el-menu{
+    --el-menu-bg-color:#141414;
+    --el-menu-text-color:rgba(255,255,255,.65);
+    --el-menu-hover-bg-color:#262626;
+    --el-menu-active-color:#ffffff;
+    background-color:#141414;
+  }
+  html.dark .sidebar .el-menu-item:hover,
+  html.dark .sidebar .el-sub-menu__title:hover{background-color:#262626 !important}
+  html.dark .sidebar .el-menu-item.is-active{background-color:#262626}
+  /* 折叠状态下弹出的子菜单同样跟随暗黑背景 */
+  html.dark .el-menu--popup,
+  html.dark .el-menu--popup .el-menu-item{background-color:#141414}
+  html.dark .el-menu--popup .el-menu-item:hover{background-color:#262626 !important}
+  html.dark .el-popper.is-light:has(.el-menu--popup){background:#141414;border-color:var(--qms-border)}
+
+  /* ---------- 主区域 ---------- */
+  .layout-main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+  .layout-header{
+    height:56px;flex-shrink:0;background:var(--qms-card);border-bottom:1px solid var(--qms-border);
+    display:flex;align-items:center;justify-content:space-between;padding:0 20px;
+  }
+  .collapse-btn{font-size:20px;cursor:pointer;color:var(--qms-text-strong);transition:color .2s}
+  .collapse-btn:hover{color:#1890ff}
+  .header-right{display:flex;align-items:center;gap:16px}
+  .user-info{display:flex;align-items:center;gap:8px;cursor:pointer;outline:none}
+  .username{font-size:13px;color:var(--qms-text)}
+  .layout-content{flex:1;overflow-y:auto;background:var(--qms-page)}
+
+  /* ---------- 通用页面 ---------- */
+  .page-container{padding:12px 16px;min-height:100%;display:flex;flex-direction:column;gap:12px}
+  .page-header{
+    background:var(--qms-card);padding:14px 20px;border-radius:4px;box-shadow:var(--qms-card-shadow);
+    display:flex;align-items:baseline;gap:12px;
+  }
+  .page-header-title{font-size:16px;font-weight:600;color:var(--qms-text)}
+  .page-header-subtitle{font-size:12px;color:var(--qms-text-secondary)}
+  .card{background:var(--qms-card);border-radius:4px;box-shadow:var(--qms-card-shadow)}
+  .toolbar{padding:12px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .actionbar{padding:10px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .actionbar .hint{margin-left:auto;max-width:460px;line-height:1.5;text-align:right;flex:0 1 auto}
+  .table-card{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+  .pagination-wrapper{padding:14px 16px;display:flex;justify-content:flex-end;border-top:1px solid var(--qms-border)}
+  .table-title{padding:14px 20px;font-size:16px;font-weight:500;border-bottom:1px solid var(--qms-border);display:flex;justify-content:space-between;align-items:center}
+
+  /* ---------- 统计卡片 ---------- */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .stat-card{position:relative;overflow:hidden;border-radius:4px;background:var(--qms-card);box-shadow:var(--qms-card-shadow)}
+  .stat-border{position:absolute;left:0;top:0;bottom:0;width:4px}
+  .stat-content{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 20px 24px}
+  .stat-label{font-size:13px;color:var(--qms-text-secondary);margin-bottom:8px}
+  .stat-value{font-size:26px;font-weight:600;line-height:1}
+  .stat-icon{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  @media(max-width:1200px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+
+  /* ---------- 分析页 ---------- */
+  .analysis-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .analysis-card{padding:20px}
+  .card-title{font-size:16px;font-weight:500;margin-bottom:16px;color:var(--qms-text)}
+  .data-overview{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .overview-item{display:flex;justify-content:space-between;padding:12px;background:var(--qms-muted-bg);border-radius:4px}
+  .overview-label{color:var(--qms-text-secondary)}
+  .overview-value{font-weight:600;color:var(--qms-text)}
+  .progress-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .progress-row .p-name{width:80px;flex-shrink:0;color:var(--qms-text-strong)}
+  .progress-row .p-bar{flex:1}
+
+  /* ---------- 详情弹窗 ---------- */
+  .sample-tabs{margin-bottom:14px}
+  .sample-tabs-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .sample-tabs-title{font-weight:500;color:var(--qms-text)}
+  .sample-tabs-list{display:flex;gap:8px;flex-wrap:wrap}
+  .sample-tab{display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--el-border-color);border-radius:4px;cursor:pointer;transition:all .2s}
+  .sample-tab:hover{border-color:var(--el-color-primary)}
+  .sample-tab.active{border-color:var(--el-color-primary);background:var(--el-color-primary-light-9)}
+  .sample-tab-label{font-weight:500}
+  .sample-tab-close{margin-left:4px;color:var(--qms-text-secondary);cursor:pointer}
+  .sample-tab-close:hover{color:#f56c6c}
+  /* 多样本录入工具条 / 汇总矩阵 */
+  .sample-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .sample-toolbar .dim{font-size:12px}
+  .matrix-wrap{margin-bottom:14px}
+  .matrix-cell{display:flex;flex-direction:column;gap:4px;padding:2px 0}
+  .matrix-res{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .matrix-foot{margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--qms-text-secondary)}
+  /* 样本 SN 录入行（IPQC / FQC，非必填） */
+  .sn-bar{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:8px 12px;background:var(--qms-muted-bg);border-radius:4px;flex-wrap:wrap}
+  .sn-bar-label{font-weight:500;color:var(--qms-text);white-space:nowrap}
+  .sn-bar-value{color:var(--qms-text-strong)}
+  .sn-bar .dim{font-size:12px}
+  .overall-result{margin-top:14px;padding:12px 16px;background:var(--qms-muted-bg);border-radius:4px;display:flex;align-items:center;gap:8px}
+  .overall-result-label{font-weight:500;color:var(--qms-text)}
+  .readonly-tip{margin-top:14px;padding:12px;background:var(--qms-muted-bg);border-radius:4px;color:var(--qms-text-secondary);display:flex;align-items:center;gap:6px}
+
+  /* ---------- 页面过渡 ---------- */
+  .fade-enter-active,.fade-leave-active{transition:opacity .22s}
+  .fade-enter-from,.fade-leave-to{opacity:0}
+  .dim{color:var(--qms-text-secondary)}
+  .el-table .cell{white-space:nowrap}
+  /* 表格背景跟随卡片色（EP 暗黑默认用页面底色，与卡片形成割裂） */
+  .el-table{--el-table-bg-color:var(--qms-card);--el-table-tr-bg-color:var(--qms-card);--el-table-header-bg-color:var(--qms-muted-bg);}
+  .el-table.el-table--enable-row-hover .el-table__body tr:hover>td.el-table__cell{background:var(--qms-muted-bg);}
+
+  /* ---------- 检验标准 / 检验项目录入 ---------- */
+  .std-bar{display:flex;align-items:center;gap:10px;margin:14px 0 4px;padding:10px 12px;background:var(--qms-muted-bg);border-radius:4px;flex-wrap:wrap}
+  .std-bar-label{font-weight:500;color:var(--qms-text);flex-shrink:0}
+  .std-bar-tip{font-size:12px;color:var(--qms-text-secondary);line-height:1.5}
+  .std-summary{display:flex;align-items:center;gap:14px;margin:10px 0 4px;font-size:12px;color:var(--qms-text-secondary);flex-wrap:wrap}
+  .std-summary strong{color:var(--qms-text);font-weight:600}
+  .std-note{margin-top:10px;padding:8px 12px;border-radius:4px;background:var(--qms-muted-bg);font-size:12px;color:var(--qms-text-secondary);line-height:1.6}
+  .cell-flex{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .range-tip{font-size:12px;color:var(--qms-text-secondary);margin-top:3px;line-height:1.4}
+  .range-tip.danger{color:#ff4d4f}
+</style>
+</head>
+<body data-page-node-id="9aJGCEqeNxiOv32Vbgb9dn">
+<div data-page-node-id="2Hrl6jQz63AEFHMRNvCmLU" id="app"></div>
+<script data-page-node-id="gSqQDrKKLSfryovFBvqs91" data-pnid-children="lwf4cSeLFqi7htDBa5ZRUI" id="qms-tpl" type="text/x-template">
+<div>
+  <div class="basic-layout">
+    <!-- ============ 侧边栏 ============ -->
+    <aside class="sidebar" :class="{collapsed:collapsed}">
+      <div class="sidebar-logo">
+        <div class="logo-icon">Q</div>
+        <span v-show="!collapsed" class="logo-text">QMS质量系统</span>
+      </div>
+      <el-menu :default-active="view" :collapse="collapsed"
+               :background-color="appTheme==='dark'?'#141414':'#ffffff'"
+               :text-color="appTheme==='dark'?'rgba(255,255,255,0.65)':'#595959'"
+               :active-text-color="appTheme==='dark'?'#ffffff':'#1890ff'" @select="nav">
+        <template v-for="item in menu" :key="item.index">
+          <el-sub-menu v-if="item.children" :index="item.index">
+            <template #title>
+              <el-icon><component :is="item.icon" /></el-icon>
+              <span>{{ item.title }}</span>
+            </template>
+            <el-menu-item v-for="c in item.children" :key="c.index" :index="c.index">{{ c.title }}</el-menu-item>
+          </el-sub-menu>
+          <el-menu-item v-else :index="item.index">
+            <el-icon><component :is="item.icon" /></el-icon>
+            <template #title>{{ item.title }}</template>
+          </el-menu-item>
+        </template>
+      </el-menu>
+    </aside>
+
+    <!-- ============ 主区域 ============ -->
+    <div class="layout-main">
+      <header class="layout-header">
+        <div style="display:flex;align-items:center;gap:14px">
+          <el-icon class="collapse-btn" @click="collapsed=!collapsed">
+            <component :is="collapsed?'Expand':'Fold'" />
+          </el-icon>
+          <span style="color:var(--qms-text-secondary);font-size:13px">{{ currentTitle }}</span>
+        </div>
+        <div class="header-right">
+          <el-button size="small" plain @click="toggleTheme">
+            <el-icon style="margin-right:4px"><component :is="appTheme==='dark'?'Sunny':'Moon'" /></el-icon>{{ appTheme==='dark'?'高亮':'暗黑' }}
+          </el-button>
+          <el-button type="warning" size="small" plain @click="resetData">
+            <el-icon style="margin-right:4px"><RefreshRight /></el-icon>重置数据
+          </el-button>
+          <el-dropdown>
+            <span class="user-info">
+              <el-avatar :size="28" style="background:#1890ff">管</el-avatar>
+              <span class="username">管理员</span>
+            </span>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item @click="tip('个人设置演示')">个人设置</el-dropdown-item>
+                <el-dropdown-item divided @click="tip('退出登录演示')">退出登录</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
+      </header>
+
+      <main class="layout-content">
+        <transition name="fade" mode="out-in">
+        <div class="page-container" :key="view">
+
+          <!-- ============ 工作台 ============ -->
+          <template v-if="view==='/dashboard'">
+            <div class="page-header">
+              <span class="page-header-title">工作台</span>
+              <span class="page-header-subtitle">{{ todayStr() }}</span>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-card" v-for="s in dashStats" :key="s.label">
+                <div class="stat-border" :style="{background:s.color}"></div>
+                <div class="stat-content">
+                  <div>
+                    <div class="stat-label">{{ s.label }}</div>
+                    <div class="stat-value" :style="{color:s.color}">{{ s.value }}</div>
+                  </div>
+                  <div class="stat-icon" :style="{background:s.bg}">
+                    <el-icon :size="24" :style="{color:s.color}"><component :is="s.icon" /></el-icon>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card table-card">
+              <div class="table-title">
+                <span>最近检验任务</span>
+                <el-button type="primary" link @click="nav('/quality/incoming')">查看全部</el-button>
+              </div>
+              <el-table :data="recentTasks" style="width:100%">
+                <el-table-column prop="taskNo" label="任务编号" width="200" />
+                <el-table-column prop="materialName" label="物料名称" min-width="150" show-overflow-tooltip />
+                <el-table-column prop="batchNo" label="批次号" width="130" />
+                <el-table-column prop="lotSize" label="批量" width="80" align="right" />
+                <el-table-column prop="status" label="状态" width="110">
+                  <template #default="{row}"><el-tag :type="statusType(row.status)" size="small">{{ statusLabel(row.status) }}</el-tag></template>
+                </el-table-column>
+                <el-table-column prop="inspector" label="检验员" width="100" />
+                <el-table-column prop="inspectDate" label="检验日期" width="120" />
+              </el-table>
+            </div>
+          </template>
+
+          <template v-else-if="isQuality">
+            <div class="page-header">
+              <span class="page-header-title">{{ inspTitle }}</span>
+              <span class="page-header-subtitle">{{ inspSubtitle }}</span>
+            </div>
+            <div class="card toolbar">
+              <el-input v-model="insSearch" placeholder="搜索任务编号 / 物料编码 / 物料名称 / 批次号" clearable style="width:320px">
+                <template #prefix><el-icon><Search /></el-icon></template>
+              </el-input>
+              <el-select v-model="insStatus" placeholder="全部状态" clearable style="width:130px">
+                <el-option v-for="s in DICT.inspectionStatus" :key="s.value" :label="s.label" :value="s.value" />
+              </el-select>
+              <el-date-picker v-model="insDateRange" type="daterange" range-separator="至"
+                              start-placeholder="开始日期" end-placeholder="结束日期" value-format="YYYY-MM-DD" style="width:240px" />
+              <el-button type="primary" @click="insPage=1"><el-icon style="margin-right:4px"><Search /></el-icon>搜索</el-button>
+              <el-button @click="resetInsFilter"><el-icon style="margin-right:4px"><Refresh /></el-icon>重置</el-button>
+            </div>
+            <div class="card actionbar">
+              <el-button type="success" :disabled="!insSelected.length" @click="batchPass">
+                <el-icon style="margin-right:4px"><Check /></el-icon>批量合格
+              </el-button>
+              <el-button type="danger" :disabled="!insSelected.length" @click="openFailDialog">
+                <el-icon style="margin-right:4px"><Close /></el-icon>批量不合格
+              </el-button>
+              <el-button @click="tip('导出功能开发中')">
+                <el-icon style="margin-right:4px"><Download /></el-icon>导出
+              </el-button>
+              <span class="hint" style="color:var(--qms-text-secondary);font-size:12px">
+                {{ reportEnabled?'点击「填写报告」或双击表格行录入；支持多个样本，报告提交后仅可查看，不允许变更':'双击表格行可查看 / 录入检验结果，支持批量合格 / 批量不合格' }}
+              </span>
+            </div>
+            <div class="card table-card">
+              <el-table :data="insPaged" @selection-change="handleInsSelection" row-key="id" stripe
+                        @row-dblclick="openDetail" size="small">
+                <el-table-column type="selection" width="46" />
+                <el-table-column prop="taskNo" label="任务编号" width="200" fixed />
+                <el-table-column v-if="reportEnabled" label="检验报告" width="130" align="center">
+                  <template #default="{row}">
+                    <el-button :type="row.reportStatus==='submitted'?'info':'primary'" link size="small" @click="openDetail(row)">
+                      {{ row.reportStatus==='submitted'?'查看报告':'填写报告' }}
+                    </el-button>
+                    <el-tag v-if="row.reportStatus==='draft'" type="warning" size="small" style="margin-left:2px">草稿</el-tag>
+                  </template>
+                </el-table-column>
+                <el-table-column prop="materialCode" label="物料编码" width="120" />
+                <el-table-column prop="materialName" label="物料名称" min-width="130" show-overflow-tooltip />
+                <template v-if="isIncoming">
+                  <el-table-column prop="supplierName" label="供应商" width="180" show-overflow-tooltip />
+                  <el-table-column prop="deliveryNoteNo" label="送货单号" width="160" />
+                  <el-table-column prop="lineNumber" label="行号" width="70" />
+                </template>
+                <template v-else-if="isProcessType">
+                  <el-table-column prop="processType" label="检验类型" width="100">
+                    <template #default="{row}"><el-tag v-if="row.processType" :type="procTag(row.processType)" size="small">{{ procLabel(row.processType) }}</el-tag></template>
+                  </el-table-column>
+                  <el-table-column prop="planNo" label="计划编号" width="150" />
+                  <el-table-column prop="workOrderNo" label="工单编号" width="160" />
+                  <el-table-column prop="workshop" label="车间" width="90" />
+                  <el-table-column prop="productionLine" label="产线" width="80" />
+                </template>
+                <template v-else>
+                  <el-table-column prop="planNo" label="计划编号" width="150" />
+                  <el-table-column prop="workOrderNo" label="工单编号" width="160" />
+                  <el-table-column prop="workshop" label="车间" width="90" />
+                  <el-table-column prop="productionLine" label="产线" width="80" />
+                </template>
+                <el-table-column prop="batchNo" label="批次号" width="120" />
+                <el-table-column prop="lotSize" label="批量" width="80" align="right" />
+                <el-table-column prop="sampleSize" label="抽样数" width="80" align="right" />
+                <el-table-column prop="status" label="状态" width="95">
+                  <template #default="{row}"><el-tag :type="statusType(row.status)" size="small">{{ statusLabel(row.status) }}</el-tag></template>
+                </el-table-column>
+                <el-table-column prop="result" label="检验结果" width="105">
+                  <template #default="{row}">
+                    <el-tag v-if="row.result" :type="resultType(row.result)" size="small">{{ resultLabel(row.result) }}</el-tag>
+                    <span v-else class="dim">-</span>
+                  </template>
+                </el-table-column>
+                <el-table-column prop="disposition" label="处置方式" width="110">
+                  <template #default="{row}"><span v-if="row.disposition">{{ dispLabel(row.disposition) }}</span><span v-else class="dim">-</span></template>
+                </el-table-column>
+                <el-table-column prop="inspector" label="检验员" width="100" />
+                <el-table-column prop="inspectDate" label="检验日期" width="120" />
+              </el-table>
+              <div class="pagination-wrapper">
+                <el-pagination v-model:current-page="insPage" v-model:page-size="insSize"
+                  :page-sizes="[10,20,50,100]" :total="insFiltered.length"
+                  layout="total, sizes, prev, pager, next, jumper" />
+              </div>
+            </div>
+          </template>
+
+          <template v-else-if="view==='/unqualified/record'">
+            <div class="page-header">
+              <span class="page-header-title">不合格记录</span>
+              <span class="page-header-subtitle">Unqualified Record Management</span>
+            </div>
+            <div class="card toolbar">
+              <el-input v-model="uqSearch" placeholder="记录编号 / 物料名称" clearable style="width:220px">
+                <template #prefix><el-icon><Search /></el-icon></template>
+              </el-input>
+              <el-select v-model="uqStatus" placeholder="状态" clearable style="width:130px">
+                <el-option v-for="(v,k) in UQ_STATUS_MAP" :key="k" :label="v" :value="k" />
+              </el-select>
+              <el-select v-model="uqDefect" placeholder="缺陷类型" clearable style="width:150px">
+                <el-option v-for="d in DEFECT_TYPES" :key="d" :label="d" :value="d" />
+              </el-select>
+            </div>
+            <div class="card table-card">
+              <el-table :data="uqPaged" stripe row-key="id" size="small">
+                <el-table-column prop="recordNo" label="记录编号" width="190" />
+                <el-table-column prop="materialName" label="物料名称" min-width="150" show-overflow-tooltip />
+                <el-table-column prop="batchNo" label="批次号" width="120" />
+                <el-table-column prop="quantity" label="不合格数量" width="110" align="right" />
+                <el-table-column prop="defectType" label="缺陷类型" width="110" />
+                <el-table-column prop="disposition" label="处置方式" width="110">
+                  <template #default="{row}"><span v-if="row.disposition">{{ dispLabel(row.disposition) }}</span><span v-else class="dim">-</span></template>
+                </el-table-column>
+                <el-table-column prop="status" label="状态" width="100">
+                  <template #default="{row}"><el-tag :type="uqStatusType(row.status)" size="small">{{ uqStatusLabel(row.status) }}</el-tag></template>
+                </el-table-column>
+                <el-table-column prop="reporter" label="报告人" width="90" />
+                <el-table-column prop="reportDate" label="报告日期" width="115" />
+                <el-table-column label="操作" width="80" fixed="right">
+                  <template #default="{row}"><el-button type="primary" link size="small" @click="openUqDetail(row)">查看</el-button></template>
+                </el-table-column>
+              </el-table>
+              <div class="pagination-wrapper">
+                <el-pagination v-model:current-page="uqPage" v-model:page-size="uqSize"
+                  :page-sizes="[10,20,50]" :total="uqFiltered.length" layout="total, sizes, prev, pager, next, jumper" />
+              </div>
+            </div>
+          </template>
+
+          <template v-else-if="view==='/unqualified/mrb'">
+            <div class="page-header">
+              <span class="page-header-title">不合格评审处置</span>
+              <span class="page-header-subtitle">Material Review Board</span>
+            </div>
+            <div class="card toolbar">
+              <el-input v-model="mrbSearch" placeholder="记录编号 / 物料名称" clearable style="width:220px">
+                <template #prefix><el-icon><Search /></el-icon></template>
+              </el-input>
+              <el-select v-model="mrbStatus" placeholder="状态" clearable style="width:130px">
+                <el-option v-for="(v,k) in UQ_STATUS_MAP" :key="k" :label="v" :value="k" />
+              </el-select>
+              <span style="margin-left:auto;color:var(--qms-text-secondary);font-size:12px">对待评审记录发起处置，审批通过后自动回填质检单</span>
+            </div>
+            <div class="card table-card">
+              <el-table :data="mrbPaged" stripe row-key="id" size="small">
+                <el-table-column prop="recordNo" label="记录编号" width="190" />
+                <el-table-column prop="materialName" label="物料名称" min-width="140" show-overflow-tooltip />
+                <el-table-column prop="defectType" label="缺陷类型" width="110" />
+                <el-table-column prop="defectDescription" label="缺陷描述" min-width="160" show-overflow-tooltip />
+                <el-table-column prop="status" label="状态" width="100">
+                  <template #default="{row}"><el-tag :type="uqStatusType(row.status)" size="small">{{ uqStatusLabel(row.status) }}</el-tag></template>
+                </el-table-column>
+                <el-table-column prop="reporter" label="报告人" width="90" />
+                <el-table-column label="操作" width="180" fixed="right">
+                  <template #default="{row}">
+                    <el-button v-if="row.status==='pending'" type="primary" link size="small" @click="openReview(row)">发起评审</el-button>
+                    <el-button v-if="row.status==='approving'" type="success" link size="small" @click="openApprove(row)">审批</el-button>
+                    <el-button type="info" link size="small" @click="openUqDetail(row)">详情</el-button>
+                  </template>
+                </el-table-column>
+              </el-table>
+              <div class="pagination-wrapper">
+                <el-pagination v-model:current-page="mrbPage" v-model:page-size="mrbSize"
+                  :page-sizes="[10,20,50]" :total="mrbFiltered.length" layout="total, sizes, prev, pager, next, jumper" />
+              </div>
+            </div>
+          </template>
+
+          <template v-else-if="basicConfig">
+            <div class="page-header">
+              <span class="page-header-title">{{ basicConfig.title }}</span>
+              <span class="page-header-subtitle">{{ basicConfig.subtitle }}</span>
+            </div>
+            <div class="card toolbar">
+              <el-input v-model="basicSearch" placeholder="输入关键字搜索" clearable style="width:260px">
+                <template #prefix><el-icon><Search /></el-icon></template>
+              </el-input>
+              <el-button v-if="view==='/standard/inspection'" type="primary" @click="openStdDialog()">
+                <el-icon style="margin-right:4px"><Plus /></el-icon>新建检验标准
+              </el-button>
+              <span style="margin-left:auto;color:var(--qms-text-secondary);font-size:12px">
+                共 {{ basicFiltered.length }} 条记录<span v-if="view==='/standard/inspection'"> · 检验项目支持定性 / 定量配置</span>
+              </span>
+            </div>
+            <div class="card table-card">
+              <el-table :data="basicPaged" stripe row-key="id" size="small">
+                <el-table-column v-for="c in basicConfig.cols" :key="c.prop" :prop="c.prop"
+                                 :label="c.label" :width="c.width" :min-width="c.min" show-overflow-tooltip />
+                <el-table-column v-if="view==='/standard/inspection'" label="操作" width="140" fixed="right" align="center">
+                  <template #default="{row}">
+                    <el-button type="primary" link size="small" @click="openStdDialog(row)">编辑</el-button>
+                    <el-button type="info" link size="small" @click="openStdDialog(row,true)">查看</el-button>
+                  </template>
+                </el-table-column>
+              </el-table>
+              <div class="pagination-wrapper">
+                <el-pagination v-model:current-page="basicPage" v-model:page-size="basicSize"
+                  :page-sizes="[10,20,50]" :total="basicFiltered.length" layout="total, sizes, prev, pager, next, jumper" />
+              </div>
+            </div>
+          </template>
+
+          <template v-else-if="view==='/analysis/dashboard'">
+            <div class="page-header">
+              <span class="page-header-title">质量看板</span>
+              <span class="page-header-subtitle">Quality Dashboard</span>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-card" v-for="s in boardStats" :key="s.label">
+                <div class="stat-border" :style="{background:s.color}"></div>
+                <div class="stat-content">
+                  <div><div class="stat-label">{{ s.label }}</div><div class="stat-value" :style="{color:s.color}">{{ s.value }}</div></div>
+                  <div class="stat-icon" :style="{background:s.bg}"><el-icon :size="24" :style="{color:s.color}"><component :is="s.icon" /></el-icon></div>
+                </div>
+              </div>
+            </div>
+            <div class="analysis-row">
+              <div class="card analysis-card">
+                <div class="card-title">各检验类型完成情况</div>
+                <div v-for="t in typeStats" :key="t.name" class="progress-row">
+                  <span class="p-name">{{ t.name }}</span>
+                  <div class="p-bar"><el-progress :percentage="t.rate" :stroke-width="14" :color="t.color" /></div>
+                  <span style="width:110px;text-align:right;color:var(--qms-text-secondary);font-size:12px">{{ t.completed }}/{{ t.count }}</span>
+                </div>
+                <el-divider content-position="left">检验类型统计</el-divider>
+                <el-table :data="typeStats" size="small" border>
+                  <el-table-column prop="name" label="检验类型" />
+                  <el-table-column prop="count" label="任务总数" width="100" align="center" />
+                  <el-table-column prop="completed" label="已完成" width="90" align="center" />
+                  <el-table-column prop="rate" label="完成率" width="90" align="center">
+                    <template #default="{row}">{{ row.rate }}%</template>
+                  </el-table-column>
+                </el-table>
+              </div>
+              <div class="card analysis-card">
+                <div class="card-title">基础数据概览</div>
+                <div class="data-overview">
+                  <div class="overview-item"><span class="overview-label">物料总数</span><span class="overview-value">{{ boardBase.materials }}</span></div>
+                  <div class="overview-item"><span class="overview-label">供应商总数</span><span class="overview-value">{{ boardBase.suppliers }}</span></div>
+                  <div class="overview-item"><span class="overview-label">检验标准</span><span class="overview-value">{{ boardBase.standards }}</span></div>
+                  <div class="overview-item"><span class="overview-label">抽样规则</span><span class="overview-value">{{ boardBase.sampling }}</span></div>
+                  <div class="overview-item"><span class="overview-label">已完成任务</span><span class="overview-value">{{ boardBase.completed }}</span></div>
+                  <div class="overview-item"><span class="overview-label">不合格率</span><span class="overview-value" style="color:#ff4d4f">{{ boardBase.failRate }}%</span></div>
+                  <div class="overview-item"><span class="overview-label">待评审不合格</span><span class="overview-value" style="color:#faad14">{{ boardBase.pendingUq }}</span></div>
+                </div>
+                <el-divider content-position="left">质量结论</el-divider>
+                <el-alert type="info" :closable="false" show-icon
+                  :title="'本月检验任务 '+boardBase.total+' 项，整体合格率 '+boardBase.passRate+'%，不合格率 '+boardBase.failRate+'%。'" />
+              </div>
+            </div>
+          </template>
+
+          <template v-else-if="view==='/analysis/report'">
+            <div class="page-header">
+              <span class="page-header-title">质量报表</span>
+              <span class="page-header-subtitle">Quality Report</span>
+            </div>
+            <div class="card toolbar">
+              <el-date-picker v-model="reportMonth" type="month" value-format="YYYY-MM" placeholder="选择月份" style="width:200px" />
+              <el-button type="primary" @click="tip('报表导出功能开发中')">
+                <el-icon style="margin-right:4px"><Download /></el-icon>导出报表
+              </el-button>
+            </div>
+            <div class="card" style="padding:24px">
+              <h3 style="font-size:16px;font-weight:500;margin-bottom:18px;color:var(--qms-text)">{{ reportMonth }} 月度质量报告</h3>
+              <el-descriptions :column="4" border>
+                <el-descriptions-item label="检验任务总数">{{ reportData.total }}</el-descriptions-item>
+                <el-descriptions-item label="已完成">{{ reportData.completed }}</el-descriptions-item>
+                <el-descriptions-item label="合格率">{{ reportData.passRate }}%</el-descriptions-item>
+                <el-descriptions-item label="不合格率">{{ reportData.failRate }}%</el-descriptions-item>
+                <el-descriptions-item label="来料检验">{{ reportData.byType.incoming }}</el-descriptions-item>
+                <el-descriptions-item label="过程检验">{{ reportData.byType.process }}</el-descriptions-item>
+                <el-descriptions-item label="成品检验">{{ reportData.byType.finished }}</el-descriptions-item>
+                <el-descriptions-item label="出货检验">{{ reportData.byType.shipping }}</el-descriptions-item>
+                <el-descriptions-item label="客户检验">{{ reportData.byType.customer }}</el-descriptions-item>
+                <el-descriptions-item label="不合格记录数">{{ reportData.unqualified }}</el-descriptions-item>
+              </el-descriptions>
+            </div>
+          </template>
+
+        </div>
+        </transition>
+      </main>
+    </div>
+  </div>
+
+  <!-- ============ 检验标准 新建/编辑 弹窗 ============ -->
+  <el-dialog v-model="stdDialogVisible" :title="stdReadonly?'检验标准详情':(stdEditingId?'编辑检验标准':'新建检验标准')" width="960px" destroy-on-close>
+    <el-form :model="stdForm" label-width="90px" size="small">
+      <el-row :gutter="12">
+        <el-col :span="8">
+          <el-form-item label="标准编号" required><el-input v-model="stdForm.code" :disabled="stdReadonly||!!stdEditingId" placeholder="STD-001" /></el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="标准名称" required><el-input v-model="stdForm.name" :disabled="stdReadonly" placeholder="如：脱脂大豆检验标准" /></el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="适用物料" required>
+            <el-select v-model="stdForm.material" :disabled="stdReadonly" filterable placeholder="请选择" style="width:100%">
+              <el-option v-for="m in materialOptions" :key="m" :label="m" :value="m" />
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="12">
+        <el-col :span="8">
+          <el-form-item label="检验类型">
+            <el-select v-model="stdForm.type" :disabled="stdReadonly" style="width:100%">
+              <el-option v-for="t in STD_TYPES" :key="t" :label="t" :value="t" />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="8"><el-form-item label="版本"><el-input v-model="stdForm.version" :disabled="stdReadonly" placeholder="V1.0" /></el-form-item></el-col>
+        <el-col :span="8">
+          <el-form-item label="状态">
+            <el-select v-model="stdForm.status" :disabled="stdReadonly" style="width:100%">
+              <el-option label="生效" value="生效" /><el-option label="停用" value="停用" />
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
+    </el-form>
+
+    <el-divider content-position="left">检验项目（可添加多个，类型二选一：定性 / 定量）</el-divider>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px;flex-wrap:wrap">
+      <div class="std-summary" style="margin:0">
+        <span>共 <strong>{{ stdItems.length }}</strong> 项</span>
+        <span>定性 <strong>{{ stdQualitativeCount }}</strong> 项</span>
+        <span>定量 <strong>{{ stdQuantitativeCount }}</strong> 项</span>
+      </div>
+      <el-button v-if="!stdReadonly" type="primary" size="small" @click="addStdItem">
+        <el-icon style="margin-right:4px"><Plus /></el-icon>添加检验项目
+      </el-button>
+    </div>
+
+    <el-table :data="stdItems" border size="small">
+      <el-table-column type="index" label="序号" width="58" align="center" />
+      <el-table-column label="检验项目" min-width="150">
+        <template #default="{row}"><el-input v-model="row.name" size="small" :disabled="stdReadonly" placeholder="如：外观 / 净含量" /></template>
+      </el-table-column>
+      <el-table-column label="项目类型" width="140">
+        <template #default="{row}">
+          <el-select v-model="row.itemType" size="small" :disabled="stdReadonly" style="width:100%" @change="onStdItemTypeChange(row)">
+            <el-option label="定性" value="qualitative" />
+            <el-option label="定量" value="quantitative" />
+          </el-select>
+        </template>
+      </el-table-column>
+      <el-table-column label="判定标准 / 范围（定量需填最小值 ~ 最大值）" min-width="300">
+        <template #default="{row}">
+          <div v-if="row.itemType==='quantitative'" class="cell-flex">
+            <el-input-number v-model="row.min" :controls="false" size="small" :disabled="stdReadonly" placeholder="最小值" style="width:96px" />
+            <span>~</span>
+            <el-input-number v-model="row.max" :controls="false" size="small" :disabled="stdReadonly" placeholder="最大值" style="width:96px" />
+            <el-input v-model="row.unit" size="small" :disabled="stdReadonly" placeholder="单位" style="width:82px" />
+          </div>
+          <el-input v-else v-model="row.criteria" size="small" :disabled="stdReadonly" placeholder="如：无缺陷 / 功能正常" />
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" width="76" align="center" v-if="!stdReadonly">
+        <template #default="{$index}"><el-button type="danger" link size="small" @click="removeStdItem($index)">删除</el-button></template>
+      </el-table-column>
+    </el-table>
+    <div class="std-note">
+      <div>· <strong>定性</strong> 项目：检验报告录入时直接下拉选择「合格 / 不合格」，此处填写文字判定要求即可。</div>
+      <div>· <strong>定量</strong> 项目：必须填写最小值和最大值（可填单位）；检验报告录入实测值后，系统按该范围自动判定合格 / 不合格。</div>
+    </div>
+    <template #footer>
+      <el-button @click="stdDialogVisible=false">{{ stdReadonly?'关闭':'取消' }}</el-button>
+      <el-button v-if="!stdReadonly" type="primary" @click="submitStd">保存检验标准</el-button>
+    </template>
+  </el-dialog>
+
+  <!-- ============ 检验详情弹窗 ============ -->
+  <el-dialog v-model="detailVisible" :title="detailTitle" width="900px" destroy-on-close>
+    <template v-if="currentTask">
+      <el-descriptions :column="3" border size="small">
+        <el-descriptions-item label="任务编号">{{ currentTask.taskNo }}</el-descriptions-item>
+        <el-descriptions-item label="物料编码">{{ currentTask.materialCode }}</el-descriptions-item>
+        <el-descriptions-item label="物料名称">{{ currentTask.materialName }}</el-descriptions-item>
+        <el-descriptions-item label="批次号">{{ currentTask.batchNo }}</el-descriptions-item>
+        <el-descriptions-item label="批量">{{ currentTask.lotSize }}</el-descriptions-item>
+        <el-descriptions-item label="抽样数">{{ currentTask.sampleSize }}</el-descriptions-item>
+        <el-descriptions-item label="检验员">{{ currentTask.inspector }}</el-descriptions-item>
+        <el-descriptions-item label="检验日期">{{ currentTask.inspectDate }}</el-descriptions-item>
+        <el-descriptions-item label="状态"><el-tag :type="statusType(currentTask.status)" size="small">{{ statusLabel(currentTask.status) }}</el-tag></el-descriptions-item>
+      </el-descriptions>
+
+      <div class="std-bar">
+        <span class="std-bar-label">检验标准</span>
+        <el-select v-model="selectedStdId" size="small" :disabled="detailCompleted" placeholder="请选择检验标准" style="width:340px" @change="changeStd">
+          <el-option v-for="s in stdOptions" :key="s.id"
+                     :label="s.code+' · '+s.name+'（'+s.itemList.length+'项'+(s.material===currentTask.materialName?' · 匹配物料':'')+'）'" :value="s.id" />
+        </el-select>
+        <span class="std-bar-tip">检验项目按所选标准生成：定性项下拉选择合格/不合格；定量项录入实测值，按最小~最大值范围自动判定</span>
+      </div>
+
+      <el-divider content-position="left">{{ reportEnabled?'检验项目明细（多样本录入）':'检验项目明细' }}</el-divider>
+      <div class="sample-toolbar">
+        <span class="sample-tabs-title">样本列表</span>
+        <template v-if="reportEnabled">
+          <el-tag type="info" size="small">共 {{ samples.length }} 个样本</el-tag>
+          <el-tag :type="sampleDoneCount===samples.length?'success':'warning'" size="small">已完成 {{ sampleDoneCount }}/{{ samples.length }}</el-tag>
+          <span class="dim">任务抽样数 {{ currentTask.sampleSize }}，可通过「样本数」调整</span>
+          <el-tag v-if="snEnabled" type="info" size="small">支持样本 SN（选填）</el-tag>
+        </template>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <template v-if="!detailCompleted">
+            <template v-if="reportEnabled">
+              <span class="dim">样本数</span>
+              <el-input-number :model-value="samples.length" :min="1" :max="30" :controls="false" size="small"
+                               style="width:66px" @change="setSampleCount" />
+            </template>
+            <el-button type="primary" size="small" @click="addSample">
+              <el-icon style="margin-right:4px"><Plus /></el-icon>添加样本
+            </el-button>
+          </template>
+          <el-button-group v-if="reportEnabled">
+            <el-button size="small" :type="sampleView==='single'?'primary':''" @click="sampleView='single'">逐样本</el-button>
+            <el-button size="small" :type="sampleView==='matrix'?'primary':''" @click="sampleView='matrix'">汇总录入</el-button>
+          </el-button-group>
+        </div>
+      </div>
+      <div class="sample-tabs-list" v-if="!reportEnabled || sampleView==='single'">
+        <div v-for="(s,i) in samples" :key="s.id" class="sample-tab" :class="{active:activeSampleIndex===i}" @click="activeSampleIndex=i">
+          <span class="sample-tab-label">{{ s.sampleNo }}</span>
+          <el-tag :type="sampleTag(s)" size="small">{{ sampleText(s) }}</el-tag>
+          <el-icon v-if="!detailCompleted && samples.length>1" class="sample-tab-close" @click.stop="removeSample(i)"><Close /></el-icon>
+        </div>
+      </div>
+      <!-- 样本 SN：仅 IPQC / FQC 显示，非必填；只读时展示文本 -->
+      <div v-if="snEnabled && activeSample && (!reportEnabled || sampleView==='single')" class="sn-bar">
+        <span class="sn-bar-label">样本 SN（选填）</span>
+        <el-input v-if="!detailCompleted" v-model="activeSample.sn" size="small" clearable
+                  placeholder="录入该样本序列号 / SN，可留空" style="width:280px" />
+        <span v-else class="sn-bar-value">{{ activeSample.sn || '未填写' }}</span>
+        <span class="dim">当前样本 {{ activeSample.sampleNo }}；SN 非必填，留空不影响保存与提交</span>
+      </div>
+      <!-- 汇总录入：一屏录入全部样本的检验结果 -->
+      <div v-if="reportEnabled && sampleView==='matrix' && samples.length" class="matrix-wrap">
+        <el-table :data="matrixRows" border size="small">
+          <el-table-column prop="itemName" label="检验项目" width="130" fixed />
+          <el-table-column label="类型" width="70" align="center">
+            <template #default="{row}">
+              <el-tag v-if="row.isSnRow" type="info" size="small">选填</el-tag>
+              <el-tag v-else :type="row.itemType==='quantitative'?'warning':'info'" size="small">{{ row.itemType==='quantitative'?'定量':'定性' }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="standardValue" label="判定标准" width="150" show-overflow-tooltip />
+          <el-table-column v-for="(s,i) in samples" :key="s.id" min-width="172">
+            <template #header>
+              <div style="display:flex;align-items:center;gap:6px;justify-content:center">
+                <span>{{ s.sampleNo }}</span>
+                <el-tag :type="sampleTag(s)" size="small">{{ sampleText(s) }}</el-tag>
+              </div>
+            </template>
+            <template #default="{row}">
+              <div v-if="row.isSnRow" class="matrix-cell">
+                <el-input v-if="!detailCompleted" v-model="samples[i].sn" size="small" clearable placeholder="SN（选填）" />
+                <span v-else class="dim">{{ samples[i].sn || '未填写' }}</span>
+              </div>
+              <div v-else-if="cellAt(i,row.itemIndex)" class="matrix-cell">
+                <el-select v-if="row.itemType==='qualitative'" v-model="cellAt(i,row.itemIndex).actualValue" size="small"
+                           :disabled="detailCompleted" placeholder="合格/不合格" style="width:100%"
+                           @change="onQualitativeChange(cellAt(i,row.itemIndex))">
+                  <el-option label="合格" value="pass" />
+                  <el-option label="不合格" value="fail" />
+                </el-select>
+                <el-input-number v-else v-model="cellAt(i,row.itemIndex).actualValue" size="small" :controls="false"
+                                 :disabled="detailCompleted" placeholder="实测值" style="width:100%"
+                                 @change="onQuantitativeChange(cellAt(i,row.itemIndex))" />
+                <div class="matrix-res">
+                  <el-tag v-if="cellAt(i,row.itemIndex).result==='pass'" type="success" size="small">合格</el-tag>
+                  <el-tag v-else-if="cellAt(i,row.itemIndex).result==='fail'" type="danger" size="small">不合格</el-tag>
+                  <span v-else class="dim" style="font-size:12px">待录入</span>
+                  <span v-if="row.itemType==='quantitative'" class="dim" style="font-size:11px">{{ rangeText(cellAt(i,row.itemIndex)) }}</span>
+                </div>
+              </div>
+              <span v-else class="dim">-</span>
+            </template>
+          </el-table-column>
+        </el-table>
+        <div class="matrix-foot">
+          <span>综合结果：</span>
+          <el-tag v-if="overallResult==='pass'" type="success" size="small">合格</el-tag>
+          <el-tag v-else-if="overallResult==='fail'" type="danger" size="small">不合格</el-tag>
+          <el-tag v-else type="warning" size="small">待完成（需全部 {{ samples.length }} 个样本录入完毕）</el-tag>
+        </div>
+      </div>
+      <el-table v-if="(!reportEnabled || sampleView==='single') && activeSample" :data="activeSample.itemResults" border size="small">
+        <el-table-column prop="itemName" label="检验项目" width="130" />
+        <el-table-column label="类型" width="82" align="center">
+          <template #default="{row}">
+            <el-tag :type="row.itemType==='quantitative'?'warning':'info'" size="small">{{ row.itemType==='quantitative'?'定量':'定性' }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="判定标准" min-width="150">
+          <template #default="{row}"><span>{{ row.standardValue }}</span></template>
+        </el-table-column>
+        <el-table-column label="实际值 / 检验结论" min-width="200">
+          <template #default="{row}">
+            <el-select v-if="row.itemType==='qualitative'" v-model="row.actualValue" size="small" :disabled="detailCompleted"
+                       placeholder="下拉选择合格 / 不合格" style="width:100%" @change="onQualitativeChange(row)">
+              <el-option label="合格" value="pass" />
+              <el-option label="不合格" value="fail" />
+            </el-select>
+            <div v-else>
+              <el-input-number v-model="row.actualValue" size="small" :controls="false" :disabled="detailCompleted"
+                               placeholder="录入实测值" style="width:100%" @change="onQuantitativeChange(row)" />
+              <div :class="['range-tip',{'danger':row.result==='fail'}]">
+                标准范围 {{ rangeText(row) }}<span v-if="row.result==='fail'"> · 超出范围，判定不合格</span>
+              </div>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="检验结果" width="100" align="center">
+          <template #default="{row}">
+            <el-tag v-if="row.result==='pass'" type="success" size="small">合格</el-tag>
+            <el-tag v-else-if="row.result==='fail'" type="danger" size="small">不合格</el-tag>
+            <span v-else class="dim">待录入</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="72" align="center" v-if="!detailCompleted">
+          <template #default="{row}"><el-button link size="small" type="info" @click="clearItemResult(row)">清除</el-button></template>
+        </el-table-column>
+        <el-table-column label="备注" min-width="130">
+          <template #default="{row}"><el-input v-model="row.defectDescription" size="small" :disabled="detailCompleted" placeholder="备注" /></template>
+        </el-table-column>
+      </el-table>
+      <div class="overall-result">
+        <span class="overall-result-label">综合结果：</span>
+        <el-tag v-if="overallResult==='pass'" type="success" size="large">合格</el-tag>
+        <el-tag v-else-if="overallResult==='fail'" type="danger" size="large">不合格</el-tag>
+        <el-tag v-else type="warning" size="large">待完成</el-tag>
+      </div>
+      <div v-if="detailCompleted" class="readonly-tip">
+        <el-icon><InfoFilled /></el-icon>
+        {{ reportEnabled?'该检验报告已提交，结果仅可查看，不允许变更':'该检验任务已完成，结果仅可查看' }}
+      </div>
+    </template>
+    <template #footer>
+      <el-button @click="detailVisible=false">{{ detailCompleted?'关闭':'取消' }}</el-button>
+      <template v-if="currentTask && !detailCompleted">
+        <template v-if="reportEnabled">
+          <el-button @click="saveDraft">
+            <el-icon style="margin-right:4px"><Document /></el-icon>保存草稿
+          </el-button>
+          <el-button type="primary" @click="submitReport">
+            <el-icon style="margin-right:4px"><Check /></el-icon>提交报告
+          </el-button>
+        </template>
+        <el-button v-else type="primary" @click="saveInspection">保存检验记录</el-button>
+      </template>
+    </template>
+  </el-dialog>
+
+  <!-- ============ 批量不合格弹窗 ============ -->
+  <el-dialog v-model="failVisible" title="不合格信息登记" width="600px" destroy-on-close>
+    <el-alert type="warning" :closable="false" style="margin-bottom:16px"
+      :title="'选中的 '+editableInsSelection().length+' 条质检任务将被标记为不合格，并自动生成不合格记录进入评审处置流程。'" />
+    <el-form :model="failForm" label-width="100px">
+      <el-form-item label="缺陷类型" required>
+        <el-select v-model="failForm.defectType" placeholder="请选择" style="width:100%">
+          <el-option v-for="d in DEFECT_TYPES" :key="d" :label="d" :value="d" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="缺陷描述" required>
+        <el-input v-model="failForm.description" type="textarea" :rows="3" placeholder="请详细描述缺陷情况" />
+      </el-form-item>
+      <el-form-item label="报告人" required>
+        <el-input v-model="failForm.reporter" placeholder="请输入报告人" />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button @click="failVisible=false">取消</el-button>
+      <el-button type="primary" @click="submitFail">确认并生成不合格记录</el-button>
+    </template>
+  </el-dialog>
+
+  <!-- ============ 不合格记录详情 ============ -->
+  <el-dialog v-model="uqDetailVisible" title="不合格记录详情" width="720px" destroy-on-close>
+    <template v-if="uqCurrent">
+      <el-descriptions :column="2" border size="small">
+        <el-descriptions-item label="记录编号">{{ uqCurrent.recordNo }}</el-descriptions-item>
+        <el-descriptions-item label="物料名称">{{ uqCurrent.materialName }}</el-descriptions-item>
+        <el-descriptions-item label="批次号">{{ uqCurrent.batchNo }}</el-descriptions-item>
+        <el-descriptions-item label="不合格数量">{{ uqCurrent.quantity }}</el-descriptions-item>
+        <el-descriptions-item label="缺陷类型">{{ uqCurrent.defectType }}</el-descriptions-item>
+        <el-descriptions-item label="处置方式">{{ uqCurrent.disposition?dispLabel(uqCurrent.disposition):'-' }}</el-descriptions-item>
+        <el-descriptions-item label="状态"><el-tag :type="uqStatusType(uqCurrent.status)" size="small">{{ uqStatusLabel(uqCurrent.status) }}</el-tag></el-descriptions-item>
+        <el-descriptions-item label="缺陷描述" :span="2">{{ uqCurrent.defectDescription }}</el-descriptions-item>
+        <el-descriptions-item label="申请人">{{ uqCurrent.applicant }}</el-descriptions-item>
+        <el-descriptions-item label="审批人">{{ uqCurrent.approver }}</el-descriptions-item>
+      </el-descriptions>
+      <el-divider content-position="left">审批历史</el-divider>
+      <el-timeline v-if="uqCurrent.approvalFlow && uqCurrent.approvalFlow.length">
+        <el-timeline-item v-for="n in uqCurrent.approvalFlow" :key="n.id"
+          :timestamp="n.approveTime || '待处理'"
+          :type="n.status==='approved'?'success':(n.status==='rejected'?'danger':'warning')">
+          第 {{ n.step }} 步 · {{ n.approver }} · {{ n.status==='approved'?'已通过':(n.status==='rejected'?'已驳回':'待审批') }}
+          <span v-if="n.opinion"> · 意见：{{ n.opinion }}</span>
+        </el-timeline-item>
+      </el-timeline>
+      <el-empty v-else description="暂无审批记录" :image-size="60" />
+    </template>
+  </el-dialog>
+
+  <!-- ============ 发起评审弹窗 ============ -->
+  <el-dialog v-model="reviewVisible" title="发起评审处置" width="560px" destroy-on-close>
+    <el-alert type="info" :closable="false" style="margin-bottom:16px"
+      :title="'记录 '+reviewRow?.recordNo+' · '+reviewRow?.materialName+' · '+reviewRow?.defectType" />
+    <el-form :model="reviewForm" label-width="110px">
+      <el-form-item label="处置方式" required>
+        <el-select v-model="reviewForm.disposition" placeholder="请选择处置方式" style="width:100%">
+          <el-option v-for="(v,k) in DISPOSITION_MAP" :key="k" :label="v" :value="k" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="审批人" required>
+        <el-input v-model="reviewForm.approver" placeholder="默认 admin" />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button @click="reviewVisible=false">取消</el-button>
+      <el-button type="primary" @click="submitReview">提交审批</el-button>
+    </template>
+  </el-dialog>
+
+  <!-- ============ 审批弹窗 ============ -->
+  <el-dialog v-model="approveVisible" title="处置审批" width="560px" destroy-on-close>
+    <template v-if="approveRow">
+      <el-descriptions :column="1" border size="small" style="margin-bottom:16px">
+        <el-descriptions-item label="记录编号">{{ approveRow.recordNo }}</el-descriptions-item>
+        <el-descriptions-item label="处置方式">{{ dispLabel(approveRow.disposition) }}</el-descriptions-item>
+        <el-descriptions-item label="申请人">{{ approveRow.applicant }}　　审批人：{{ approveRow.approver }}</el-descriptions-item>
+      </el-descriptions>
+      <el-form :model="approveForm" label-width="90px">
+        <el-form-item label="审批意见">
+          <el-input v-model="approveForm.opinion" type="textarea" :rows="3" placeholder="请输入审批意见" />
+        </el-form-item>
+      </el-form>
+    </template>
+    <template #footer>
+      <el-button type="danger" @click="submitApprove(false)">驳回</el-button>
+      <el-button type="primary" @click="submitApprove(true)">审批通过</el-button>
+    </template>
+  </el-dialog>
+</div>
+</script>
+
+<script data-page-node-id="gzmfSCSG8VQiIyc18b4eBS" src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script data-page-node-id="N8sDVACvxyK1i6c3aATMmr" src="https://cdn.jsdelivr.net/npm/element-plus@2/dist/index.full.min.js"></script>
+<script data-page-node-id="hqk2jv74VIP22rgeYwR6YP" src="https://cdn.jsdelivr.net/npm/element-plus@2/dist/locale/zh-cn.js"></script>
+<script data-page-node-id="45ornvURcalwuj2Y9cutvS" src="https://cdn.jsdelivr.net/npm/@element-plus/icons-vue@2/dist/index.iife.js"></script>
+<script data-page-node-id="VMBuuqBIC1EqODHsdQcZVD" data-pnid-children="roOLqqYlwEdbo6SQ14iSo5">
+(function(){
+  const { createApp, ref, reactive, computed, watch } = Vue;
+  const { ElMessage, ElMessageBox } = ElementPlus;
+
+  /* ==================== 工具 ==================== */
+  const rand = a => a[Math.floor(Math.random()*a.length)];
+  const rdate = days => { const d=new Date(); d.setDate(d.getDate()-Math.floor(Math.random()*days)); return d.toISOString().slice(0,10); };
+  const fdate = days => { const d=new Date(); d.setDate(d.getDate()+Math.floor(Math.random()*days)+7); return d.toISOString().slice(0,10); };
+  const pad = (n,l=3) => String(n).padStart(l,'0');
+  const todayStr = () => new Date().toLocaleDateString('zh-CN');
+  const ymd = () => new Date().toISOString().slice(0,10);
+  const ym = () => new Date().toISOString().slice(0,7);
+  const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+  /* ==================== 字典 ==================== */
+  const DICT = {
+    inspectionStatus:[
+      {value:'pending',label:'待检验',type:'info'},
+      {value:'inspecting',label:'检验中',type:'warning'},
+      {value:'completed',label:'已完成',type:'success'},
+      {value:'rejected',label:'已拒收',type:'danger'},
+    ],
+    inspectionResult:[
+      {value:'pass',label:'合格',type:'success'},
+      {value:'fail',label:'不合格',type:'danger'},
+      {value:'conditional',label:'让步接收',type:'warning'},
+    ],
+  };
+  /* 需要逐单填写检验报告的类型；出货检验 OQC / 客户检验 CQC 保持原样，继续支持批量合格 */
+  /* 如需让 OQC/CQC 也走填写报告流程，把 'shipping','customer' 加进数组即可 */
+  const REPORT_ENABLED_TYPES = ['incoming','process','finished'];
+  /* 样本 SN 仅 IPQC（过程）/ FQC（成品）报告可录入，非必填；IQC 与 OQC/CQC 不显示 */
+  const SN_ENABLED_TYPES = ['process','finished'];
+  const DEFECT_TYPES = ['外观缺陷','尺寸超差','功能不良','材质问题','包装破损','标识错误'];
+  const DISPOSITION_MAP = {rework:'返工返修',return:'退货',reject:'拒收',concession:'让步接收',segregation:'隔离',scrap:'报废'};
+  const UQ_STATUS_MAP = {pending:'待评审',approving:'审批中',approved:'已审批',rejected:'已驳回',disposed:'已处置',closed:'已关闭'};
+  const UQ_STATUS_TYPE = {pending:'warning',approving:'primary',approved:'success',rejected:'danger',disposed:'success',closed:'info'};
+
+  /* ==================== 种子数据 ==================== */
+  const BASE_MATERIALS = [
+    {code:'MAT-001',name:'脱脂大豆'},{code:'MAT-002',name:'小麦粉'},
+    {code:'MAT-003',name:'玻璃瓶500ml'},{code:'MAT-004',name:'塑料盖'},
+    {code:'MAT-005',name:'食盐'},{code:'MAT-006',name:'白砂糖'},
+  ];
+  const SUPPLIER_NAMES = ['山东大豆有限公司','江苏面粉厂','广东包装材料公司','浙江玻璃制品厂','四川调味品有限公司','河北盐业集团','云南糖业有限公司','福建标签印刷厂'];
+  const WORKSHOPS = ['一车间','二车间','三车间','四车间','五车间'];
+  const LINES = ['A线','B线','C线','D线','E线'];
+  const INSPECTORS = ['张检验','李检验','王检验','赵检验','刘检验'];
+
+  function genInspectionTasks(){
+    const cfg=[['incoming','IQC'],['process','IPQC'],['finished','FQC'],['shipping','OQC'],['customer','CUST']];
+    const statuses=['pending','inspecting','completed','completed','completed'];
+    const out=[];
+    cfg.forEach(([type,prefix])=>{
+      for(let i=1;i<=30;i++){
+        const m=rand(BASE_MATERIALS), status=rand(statuses);
+        const result = status==='completed'?rand(['pass','pass','pass','fail']):'';
+        /* 已完成任务视为已提交报告；部分检验中任务带草稿，用于演示中途保存 */
+        const reportStatus = status==='completed'?'submitted':((status==='inspecting'&&i%2===0)?'draft':'none');
+        const t={
+          id:`${prefix}-${pad(i)}`,
+          taskNo:`${prefix}-${ymd().replace(/-/g,'')}-${pad(i)}`,
+          type, materialCode:m.code, materialName:m.name,
+          batchNo:`B2026${pad(i,2)}`,
+          lotSize:Math.floor(Math.random()*900)+100,
+          sampleSize:Math.floor(Math.random()*50)+10,
+          status, inspector:rand(INSPECTORS), inspectDate:rdate(30), result,
+          disposition:'', remark:'', samples:[], reportStatus,
+        };
+        if(type==='incoming'){
+          t.supplierName=rand(SUPPLIER_NAMES); t.deliveryNoteNo=`DN-2026${pad(Math.floor(Math.random()*5)+1,2)}-${pad(i,4)}`; t.lineNumber=String(Math.floor(Math.random()*10)+1);
+        }else{
+          t.planNo=`PL-2026${pad(Math.floor(Math.random()*5)+1,2)}-${pad(i,4)}`;
+          t.workOrderNo=`WO-2026${pad(Math.floor(Math.random()*5)+1,2)}-${pad(i,4)}`;
+          t.workshop=rand(WORKSHOPS); t.productionLine=rand(LINES);
+        }
+        if(type==='process') t.processType=rand(['first','last','sampling']);
+        if(status==='completed'&&result==='fail') t.disposition=rand(Object.keys(DISPOSITION_MAP));
+        out.push(t);
+      }
+    });
+    return out;
+  }
+  function genUnqualified(){
+    const desc={ '外观缺陷':['表面有划痕','颜色不均匀','有气泡','表面粗糙','有污渍'],'尺寸超差':['外径偏大','高度不足','壁厚不均','内径偏小'],'功能不良':['密封不严','开启困难','容量不足','抗压不够'],'材质问题':['材质偏软','含有杂质','硬度不足','脆性过大'],'包装破损':['外包装变形','标签脱落','印刷模糊','包装开裂'],'标识错误':['标签内容错误','生产日期缺失','条码无法扫描'] };
+    const st=['pending','pending','pending','approving','approved','disposed','closed'];
+    return Array.from({length:35},(_,i)=>{
+      const m=rand(BASE_MATERIALS), dt=rand(DEFECT_TYPES), status=rand(st);
+      return {
+        id:`nqr-${pad(i+1)}`, recordNo:`NQR-${ym().replace(/-/g,'')}-${pad(i+1)}`,
+        taskId:`IQC-${pad((i%30)+1)}`, materialCode:m.code, materialName:m.name,
+        batchNo:`B202601${pad(i+1,2)}`, quantity:Math.floor(Math.random()*50)+1,
+        defectType:dt, defectDescription:rand(desc[dt]),
+        disposition: status==='pending'?'':rand(Object.keys(DISPOSITION_MAP)),
+        status, reporter:rand(INSPECTORS), reportDate:rdate(30),
+        applicant:rand(INSPECTORS), approver:'admin',
+        approvalOpinion: status==='approved'?'同意处置':'',
+        approvalFlow: status==='pending'?[]:[{id:uid(),step:1,approver:'admin',status:(status==='approved'||status==='disposed'||status==='closed')?'approved':'pending',opinion:status==='approved'?'同意处置':undefined,approveTime:rdate(7)}],
+      };
+    });
+  }
+  function genCategories(){
+    const groups=[['原材料',['大豆','面粉','盐','糖']],['包装材料',['玻璃瓶','塑料盖','标签','纸箱']],['化工原料',['添加剂','防腐剂']],['半成品',['酱油基料','调味粉']],['成品',['酱油','调味料']],['辅料',['耗材','工具']]];
+    const out=[]; let n=1;
+    groups.forEach((g,gi)=>{
+      out.push({id:`cat-${pad(gi+1)}`,code:`CAT-${pad(gi+1,2)}`,name:g[0],parent:'—',level:'一级',status:'启用',sort:String(gi+1)});
+      g[1].forEach(sub=>{ out.push({id:`cat-${pad(n+6)}`,code:`CAT-${pad(n+6,2)}`,name:sub,parent:g[0],level:'二级',status:'启用',sort:String(++n)}); });
+    });
+    return out;
+  }
+  function genMaterials(){
+    return Array.from({length:30},(_,i)=>{
+      const m=BASE_MATERIALS[i%6], cat=['原材料','包装材料','化工原料','成品'][i%4];
+      return {id:`mat-${pad(i+1)}`,code:m.code,code2:`${m.code}-${i+1}`,name:m.name,
+        category:cat,spec:['500ml','1kg','25kg','标准规格'][i%4],unit:['个','瓶','kg','袋'][i%4],
+        supplier:rand(SUPPLIER_NAMES),status:i%7===0?'停用':'启用'};
+    });
+  }
+  function genSuppliers(){
+    const cities=['山东','江苏','广东','浙江','四川','河北','云南','福建'];
+    return Array.from({length:30},(_,i)=>({
+      id:`sup-${pad(i+1)}`,code:`SUP-${pad(i+1,3)}`,
+      name:SUPPLIER_NAMES[i%8]+(i>=8?`(${Math.floor(i/8)+1}厂)`:''),
+      city:cities[i%8],level:['A级','B级','C级'][i%3],
+      contact:['王经理','李经理','张经理'][i%3]+' · 138****'+pad(i,4),
+      status:i%9===0?'停用':'启用',
+    }));
+  }
+  /* ==================== 检验项目定义 ==================== */
+  const STD_TYPES=['来料','过程','成品'];
+  /* 定性：报告录入时下拉合格/不合格；定量：按 最小值~最大值 范围自动判定 */
+  const STD_ITEM_POOL=[
+    {name:'外观',itemType:'qualitative',criteria:'表面无划痕、无污渍、无变形',unit:'',min:null,max:null},
+    {name:'标识清晰度',itemType:'qualitative',criteria:'标识完整、印刷清晰',unit:'',min:null,max:null},
+    {name:'密封性能',itemType:'qualitative',criteria:'无渗漏、开启正常',unit:'',min:null,max:null},
+    {name:'包装完整性',itemType:'qualitative',criteria:'包装完好无破损',unit:'',min:null,max:null},
+    {name:'尺寸偏差',itemType:'quantitative',criteria:'',unit:'mm',min:-0.5,max:0.5},
+    {name:'净含量',itemType:'quantitative',criteria:'',unit:'ml',min:495,max:505},
+    {name:'水分',itemType:'quantitative',criteria:'',unit:'%',min:0,max:13},
+    {name:'壁厚',itemType:'quantitative',criteria:'',unit:'mm',min:1.5,max:2.5},
+    {name:'抗压强度',itemType:'quantitative',criteria:'',unit:'N',min:200,max:600},
+    {name:'蛋白质含量',itemType:'quantitative',criteria:'',unit:'%',min:8,max:12},
+  ];
+  const cloneStdItem = it => ({id:uid(),name:it.name||'',itemType:it.itemType||'qualitative',
+    criteria:it.criteria||'',unit:it.unit||'',min:it.min??null,max:it.max??null});
+  const newStdItem = () => cloneStdItem({name:'',itemType:'qualitative',criteria:'',unit:'',min:null,max:null});
+  const fmtStdRange = it => {
+    if(it.itemType!=='quantitative') return it.criteria || '合格 / 不合格';
+    const mn=(it.min===null||it.min===undefined||it.min==='')?'?':it.min;
+    const mx=(it.max===null||it.max===undefined||it.max==='')?'?':it.max;
+    return `${mn} ~ ${mx}${it.unit?' '+it.unit:''}`;
+  };
+  /* 无匹配标准时的兜底检验项目 */
+  const DEFAULT_STD_ITEMS=[
+    {id:'d1',name:'外观',itemType:'qualitative',criteria:'无缺陷',unit:'',min:null,max:null},
+    {id:'d2',name:'尺寸',itemType:'quantitative',criteria:'',unit:'mm',min:10,max:20},
+    {id:'d3',name:'功能测试',itemType:'qualitative',criteria:'功能正常',unit:'',min:null,max:null},
+    {id:'d4',name:'净含量',itemType:'quantitative',criteria:'',unit:'ml',min:495,max:505},
+  ];
+  function genStandards(){
+    return Array.from({length:30},(_,i)=>{
+      const m=BASE_MATERIALS[i%6];
+      const count=[4,5,6,7][i%4];
+      const itemList=Array.from({length:count},(_,j)=>cloneStdItem(STD_ITEM_POOL[(i*3+j)%STD_ITEM_POOL.length]));
+      return {id:`std-${pad(i+1)}`,code:`STD-${pad(i+1,3)}`,name:`${m.name}检验标准`,
+        material:m.name,items:itemList.length,itemList,version:`V${(i%3)+1}.${i%5}`,
+        type:STD_TYPES[i%3],status:'生效'};
+    });
+  }
+  function genSampling(){
+    const levels=['一般检验水平I','一般检验水平II','特殊检验水平S-2'];
+    const types=['正常检验','加严检验','放宽检验'];
+    return Array.from({length:30},(_,i)=>({
+      id:`sr-${pad(i+1)}`,code:`SR-${pad(i+1,3)}`,
+      aql:['0.65','1.0','1.5','2.5','4.0'][i%5],
+      level:levels[i%3],type:types[i%3],
+      batchRange:i<10?'1–50':(i<20?'51–150':'151–500'),
+      sampleSize:[8,13,20,32,50][i%5],status:'启用',
+    }));
+  }
+
+  /* ==================== Store（localStorage 持久化） ==================== */
+  function load(key,gen){
+    try{ const s=localStorage.getItem('qms_'+key); if(s) return JSON.parse(s); }catch(e){}
+    const d=gen(); try{ localStorage.setItem('qms_'+key,JSON.stringify(d)); }catch(e){} return d;
+  }
+  const store = reactive({
+    tasks: load('tasks',genInspectionTasks),
+    unqualified: load('unqualified',genUnqualified),
+    categories: load('categories',genCategories),
+    materials: load('materials',genMaterials),
+    suppliers: load('suppliers',genSuppliers),
+    standards: load('standards',genStandards),
+    sampling: load('sampling',genSampling),
+    save(key){ try{ localStorage.setItem('qms_'+key,JSON.stringify(this[key])); }catch(e){} },
+  });
+
+  /* 兼容旧版本地数据：补全检验项目明细（itemList），并把 items 同步为实际项数 */
+  store.standards.forEach(s=>{
+    if(!Array.isArray(s.itemList)||!s.itemList.length){
+      s.itemList=DEFAULT_STD_ITEMS.map(it=>({...it,id:uid()}));
+    }
+    s.itemList.forEach(it=>{
+      if(!it.id) it.id=uid();
+      if(!it.itemType) it.itemType=((it.min!==null&&it.min!==undefined)||(it.max!==null&&it.max!==undefined))?'quantitative':'qualitative';
+      if(it.criteria===undefined) it.criteria='';
+      if(it.unit===undefined) it.unit='';
+      if(it.min===undefined) it.min=null;
+      if(it.max===undefined) it.max=null;
+    });
+    s.items=s.itemList.length;
+  });
+  store.save('standards');
+
+  /* 生成演示报告样本：submitted=全部项目已填，draft=仅填前 2 项（可中途继续） */
+  const makeDemoSample=(t,fillCount,sampleNo='S1')=>{
+    const std=store.standards.find(s=>s.material===t.materialName&&s.status==='生效');
+    const items=(std?.itemList?.length?std.itemList:DEFAULT_STD_ITEMS);
+    return {
+      id:uid(),sampleNo,standardId:std?.id||'',standardCode:std?.code||'',
+      /* 演示数据：IPQC/FQC 已提交报告带示例 SN，草稿留空便于体验录入；SN 非必填 */
+      sn:SN_ENABLED_TYPES.includes(t.type)&&fillCount>=999?`${t.taskNo}-${sampleNo}`:'',
+      itemResults:items.map((it,idx)=>{
+        const r={itemId:it.id||it.name,itemName:it.name,itemType:it.itemType||'qualitative',
+          standardValue:fmtStdRange(it),min:it.min??null,max:it.max??null,unit:it.unit||'',criteria:it.criteria||'',
+          actualValue:'',result:'',defectDescription:''};
+        if(idx<fillCount){
+          const res=(t.result==='fail'&&idx===items.length-1)?'fail':'pass';
+          if(r.itemType==='quantitative'){
+            const mn=Number(it.min??0),mx=Number(it.max??0);
+            r.actualValue=res==='fail'?mx+1:(mn+mx)/2;
+          }else{ r.actualValue=res; }
+          r.result=res;
+        }
+        return r;
+      }),
+      overallResult:t.result==='fail'?'fail':'pass'
+    };
+  };
+  /* 演示报告：一次生成多个样本；草稿故意留一个未完成样本，体现「中途保存」 */
+  const makeDemoSamples=(t,count,fillCount)=>Array.from({length:count},(_,k)=>{
+    const s=makeDemoSample(t,fillCount,'S'+(k+1));
+    /* 草稿报告：第一个样本预填一个示例 SN，其余留空，体现「可填可不填」 */
+    if(SN_ENABLED_TYPES.includes(t.type)&&fillCount<999&&k===0) s.sn=`${t.taskNo}-S1`;
+    if(fillCount<999&&k===count-1){
+      s.itemResults.forEach(r=>{r.actualValue='';r.result='';});
+      s.overallResult='pass';
+    }
+    return s;
+  });
+  /* 兼容旧版本地数据：补充报告状态，并为已提交 / 草稿任务补齐多个样本明细 */
+  store.tasks.forEach(t=>{
+    if(!t.reportStatus){
+      t.reportStatus=t.status==='completed'?'submitted':(t.samples?.length?'draft':'none');
+    }
+    if(!Array.isArray(t.samples)) t.samples=[];
+    if(t.reportStatus==='submitted'&&!t.samples.length) t.samples=makeDemoSamples(t,3,999);
+    else if(t.reportStatus==='draft'&&!t.samples.length) t.samples=makeDemoSamples(t,3,2);
+    /* 旧版本只有单个样本的报告，自动扩展为 3 个样本，便于直接体验多样本录入 */
+    else if(REPORT_ENABLED_TYPES.includes(t.type)&&t.samples.length===1){
+      const extraFill=t.reportStatus==='submitted'?999:0;
+      t.samples=[t.samples[0],makeDemoSample(t,extraFill,'S2'),makeDemoSample(t,extraFill,'S3')];
+    }
+    t.samples.forEach((s,i)=>{
+      if(!Array.isArray(s.itemResults)) s.itemResults=[];
+      if(!s.sampleNo) s.sampleNo='S'+(i+1);
+      if(s.sn===undefined||s.sn===null) s.sn='';
+    });
+  });
+  store.save('tasks');
+
+  /* ==================== App ==================== */
+  const app = createApp({
+    template: '#qms-tpl',
+    setup(){
+      const view = ref('/dashboard');
+      const collapsed = ref(false);
+
+      /* ---------- 主题切换（高亮 / 暗黑），qmsui_ 前缀避免被重置数据清除 ---------- */
+      const appTheme = ref(localStorage.getItem('qmsui_theme')||'light');
+      if(appTheme.value!=='light' && appTheme.value!=='dark') appTheme.value='light';
+      watch(appTheme,v=>{
+        localStorage.setItem('qmsui_theme',v);
+        document.documentElement.classList.toggle('dark', v==='dark');
+      },{immediate:true});
+      const toggleTheme = () => { appTheme.value = appTheme.value==='dark' ? 'light' : 'dark'; };
+      const menu = [
+        {index:'/dashboard',title:'工作台',icon:'Odometer'},
+        {index:'/quality',title:'质量检验',icon:'Monitor',children:[
+          {index:'/quality/incoming',title:'来料检验 IQC'},
+          {index:'/quality/process',title:'过程检验 IPQC'},
+          {index:'/quality/finished',title:'成品检验 FQC'},
+          {index:'/quality/shipping',title:'出货检验 OQC'},
+          {index:'/quality/customer',title:'客户检验 CQC'},
+        ]},
+        {index:'/unqualified',title:'不合格管理',icon:'WarningFilled',children:[
+          {index:'/unqualified/mrb',title:'不合格评审'},
+          {index:'/unqualified/record',title:'不合格记录'},
+        ]},
+        {index:'/material',title:'物料管理',icon:'Box',children:[
+          {index:'/material/category',title:'物料分类'},
+          {index:'/material/list',title:'物料清单'},
+          {index:'/material/supplier',title:'供应商管理'},
+        ]},
+        {index:'/standard',title:'检验标准',icon:'Document',children:[
+          {index:'/standard/inspection',title:'检验标准'},
+          {index:'/standard/sampling',title:'抽样规则'},
+        ]},
+        {index:'/analysis',title:'质量分析',icon:'DataAnalysis',children:[
+          {index:'/analysis/dashboard',title:'质量看板'},
+          {index:'/analysis/report',title:'质量报表'},
+        ]},
+      ];
+      const titleMap = {
+        '/dashboard':'工作台','/quality/incoming':'来料检验(IQC)','/quality/process':'过程检验(IPQC)',
+        '/quality/finished':'成品检验(FQC)','/quality/shipping':'出货检验(OQC)','/quality/customer':'客户检验',
+        '/unqualified/mrb':'不合格评审处置','/unqualified/record':'不合格记录',
+        '/material/category':'物料分类','/material/list':'物料清单','/material/supplier':'供应商管理',
+        '/standard/inspection':'检验标准','/standard/sampling':'抽样规则','/analysis/dashboard':'质量看板','/analysis/report':'质量报表',
+      };
+      const currentTitle = computed(()=>titleMap[view.value]||'QMS质量系统');
+      const nav = i => { view.value=i; };
+      const tip = m => ElMessage.info(m);
+      const resetData = async () => {
+        try{
+          await ElMessageBox.confirm('确定要重置所有数据吗？这将清除本地存储并重新加载演示数据。','重置数据确认',{confirmButtonText:'确定重置',cancelButtonText:'取消',type:'warning'});
+          Object.keys(localStorage).filter(k=>k.startsWith('qms_')).forEach(k=>localStorage.removeItem(k));
+          location.reload();
+        }catch(e){}
+      };
+
+      /* ---------- 字典格式化 ---------- */
+      const statusLabel = s => DICT.inspectionStatus.find(x=>x.value===s)?.label||s;
+      const statusType = s => DICT.inspectionStatus.find(x=>x.value===s)?.type||'info';
+      const resultLabel = r => DICT.inspectionResult.find(x=>x.value===r)?.label||r;
+      const resultType = r => DICT.inspectionResult.find(x=>x.value===r)?.type||'info';
+      const dispLabel = d => DISPOSITION_MAP[d]||d;
+      const uqStatusLabel = s => UQ_STATUS_MAP[s]||s;
+      const uqStatusType = s => UQ_STATUS_TYPE[s]||'info';
+      const procLabel = t => ({first:'首检',last:'末检',sampling:'抽检'}[t]||t);
+      const procTag = t => ({first:'danger',last:'warning',sampling:''}[t]||'info');
+
+      /* ---------- 工作台 ---------- */
+      const dashStats = computed(()=>[
+        {label:'待检验任务',value:store.tasks.filter(t=>t.status==='pending').length,color:'#1890ff',bg:'rgba(24,144,255,.12)',icon:'DataLine'},
+        {label:'检验中',value:store.tasks.filter(t=>t.status==='inspecting').length,color:'#faad14',bg:'rgba(250,173,20,.12)',icon:'Loading'},
+        {label:'今日合格率',value:(()=>{const c=store.tasks.filter(t=>t.status==='completed'&&t.inspectDate===ymd());return c.length?Math.round(c.filter(t=>t.result==='pass').length/c.length*100)+'%':'0%';})(),color:'#52c41a',bg:'rgba(82,196,26,.12)',icon:'TrendCharts'},
+        {label:'物料总数',value:store.materials.length,color:'#722ed1',bg:'rgba(114,46,209,.12)',icon:'Box'},
+        {label:'不合格(待评审)',value:store.unqualified.filter(r=>r.status==='pending').length,color:'#ff4d4f',bg:'rgba(255,77,79,.12)',icon:'WarningFilled'},
+      ]);
+      const recentTasks = computed(()=>store.tasks.slice(0,6));
+
+      /* ---------- 质量检验 ---------- */
+      const isQuality = computed(()=>view.value.startsWith('/quality/'));
+      const inspType = computed(()=>view.value.split('/')[2]);
+      const inspTitle = computed(()=>titleMap[view.value]||'质量检验');
+      const inspSubtitle = computed(()=>({incoming:'原材料、外购件进厂检验',process:'生产过程检验（首检/末检/抽检）',finished:'成品完工检验',shipping:'发货前最终检验',customer:'客户驻厂或第三方检验'}[inspType.value]));
+      const isIncoming = computed(()=>inspType.value==='incoming');
+      const isProcessType = computed(()=>inspType.value==='process');
+      const reportEnabled = computed(()=>REPORT_ENABLED_TYPES.includes(inspType.value));
+      const insSearch=ref(''), insStatus=ref(''), insDateRange=ref(null), insPage=ref(1), insSize=ref(20), insSelected=ref([]);
+      const resetInsFilter=()=>{insSearch.value='';insStatus.value='';insDateRange.value=null;insPage.value=1;};
+      watch(view,()=>{insSelected.value=[];insPage.value=1;});
+      const insFiltered = computed(()=>{
+        let d=store.tasks.filter(t=>t.type===inspType.value);
+        if(insSearch.value){const k=insSearch.value.toLowerCase();d=d.filter(t=>[t.taskNo,t.materialCode,t.materialName,t.batchNo].some(v=>(v||'').toLowerCase().includes(k)));}
+        if(insStatus.value) d=d.filter(t=>t.status===insStatus.value);
+        if(insDateRange.value){const [s,e]=insDateRange.value;d=d.filter(t=>t.inspectDate>=s&&t.inspectDate<=e);}
+        return d;
+      });
+      const insPaged = computed(()=>{const s=(insPage.value-1)*insSize.value;return insFiltered.value.slice(s,s+insSize.value);});
+      const handleInsSelection = rows => { insSelected.value = rows; };
+      /* 已提交报告的任务不允许变更，批量操作自动跳过 */
+      const editableInsSelection=()=>insSelected.value.filter(r=>!(reportEnabled.value&&r.reportStatus==='submitted'));
+      const batchPass = async ()=>{
+        if(!insSelected.value.length){ElMessage.warning('请先选择任务');return;}
+        const editable=editableInsSelection();
+        if(!editable.length){ElMessage.warning('所选任务均已提交检验报告，不允许变更');return;}
+        const skipped=insSelected.value.length-editable.length;
+        const suffix=skipped?`（已跳过 ${skipped} 条已提交报告的任务）`:'';
+        try{ await ElMessageBox.confirm(`确定将 ${editable.length} 条任务标记为合格吗？${suffix}`,'确认',{type:'success',confirmButtonText:'确定',cancelButtonText:'取消'}); }catch(e){return;}
+        editable.forEach(r=>{const t=store.tasks.find(x=>x.id===r.id);if(t){
+          t.status='completed';t.result='pass';t.reportStatus='submitted';
+          if(!t.samples?.length) t.samples=REPORT_ENABLED_TYPES.includes(t.type)?makeDemoSamples(t,3,999):[makeDemoSample(t,999)];
+        }});
+        store.save('tasks');
+        ElMessage.success('操作成功'+(skipped?`，已跳过 ${skipped} 条已提交报告的任务`:''));
+        insSelected.value=[];
+      };
+      const failVisible=ref(false);
+      const failForm=reactive({defectType:'',description:'',reporter:''});
+      const openFailDialog=()=>{
+        if(!insSelected.value.length){ElMessage.warning('请先选择任务');return;}
+        if(!editableInsSelection().length){ElMessage.warning('所选任务均已提交检验报告，不允许变更');return;}
+        failForm.defectType='';failForm.description='';failForm.reporter='';failVisible.value=true;
+      };
+      const submitFail=()=>{
+        if(!failForm.defectType||!failForm.description||!failForm.reporter){ElMessage.warning('请填写完整信息');return;}
+        const editable=editableInsSelection();
+        if(!editable.length){ElMessage.warning('所选任务均已提交检验报告，不允许变更');return;}
+        const skipped=insSelected.value.length-editable.length;
+        editable.forEach(task=>{
+          const t=store.tasks.find(x=>x.id===task.id);
+          if(t){t.status='completed';t.result='fail';t.reportStatus='submitted';if(!t.samples?.length)t.samples=REPORT_ENABLED_TYPES.includes(t.type)?makeDemoSamples(t,3,999):[makeDemoSample(t,999)];}
+          const rec={id:`nqr-${uid()}`,recordNo:`NQR-${ym().replace(/-/g,'')}-${pad(store.unqualified.length+1)}`,
+            materialCode:task.materialCode,materialName:task.materialName,batchNo:task.batchNo,
+            quantity:task.lotSize,defectType:failForm.defectType,defectDescription:failForm.description,
+            disposition:'',status:'pending',reporter:failForm.reporter,reportDate:ymd(),
+            applicant:failForm.reporter,approver:'admin',approvalOpinion:'',approvalFlow:[]};
+          store.unqualified.unshift(rec);
+        });
+        store.save('tasks');store.save('unqualified');
+        ElMessage.success('已生成不合格记录'+(skipped?`，已跳过 ${skipped} 条已提交报告的任务`:''));
+        failVisible.value=false;insSelected.value=[];
+      };
+
+      /* ---------- 检验详情 / 多样本（按检验标准带出检验项目） ---------- */
+      const detailVisible=ref(false), currentTask=ref(null);
+      /* 已提交报告的任务只读；OQC/CQC 保持原有「已完成即只读」逻辑 */
+      const detailCompleted=computed(()=>{
+        const t=currentTask.value;
+        if(!t) return false;
+        return reportEnabled.value ? t.reportStatus==='submitted' : t.status==='completed';
+      });
+      const detailTitle=computed(()=>reportEnabled.value?(detailCompleted.value?'检验报告查看':'填写检验报告'):'检验结果详情');
+      /* 样本 SN 仅 IPQC / FQC 开放，且非必填（留空不影响草稿保存与报告提交） */
+      const snEnabled=computed(()=>SN_ENABLED_TYPES.includes(currentTask.value?.type||inspType.value));
+      const samples=ref([]), activeSampleIndex=ref(0);
+      const activeSample=computed(()=>samples.value[activeSampleIndex.value]||null);
+      /* 多样本：逐样本 / 汇总录入两种视图 */
+      const sampleView=ref('single');
+      const sampleResult=s=>{
+        if(!s||!s.itemResults||!s.itemResults.length) return 'pending';
+        if(!s.itemResults.every(r=>r.result!=='')) return 'pending';
+        return s.itemResults.every(r=>r.result==='pass')?'pass':'fail';
+      };
+      const sampleDoneCount=computed(()=>samples.value.filter(s=>sampleResult(s)!=='pending').length);
+      const cellAt=(i,idx)=>samples.value[i]?.itemResults?.[idx]||null;
+      const matrixRows=computed(()=>{
+        const rows=[];
+        /* 汇总矩阵首行为样本 SN（仅 IPQC/FQC 显示）：一屏为每个样本录入 SN */
+        if(snEnabled.value) rows.push({isSnRow:true,itemIndex:-1,itemName:'样本 SN（选填）',itemType:'sn',standardValue:'—'});
+        (samples.value[0]?.itemResults||[]).forEach((r,idx)=>rows.push({
+          itemIndex:idx,itemName:r.itemName,itemType:r.itemType,standardValue:r.standardValue
+        }));
+        return rows;
+      });
+      const currentStd=ref(null), selectedStdId=ref('');
+      let prevStdId='';
+      /* 下拉：匹配当前物料且生效的标准优先，其余标准也可手动选择 */
+      const stdOptions=computed(()=>{
+        const name=currentTask.value?.materialName||'';
+        return [...store.standards].sort((a,b)=>{
+          const am=(a.material===name&&a.status==='生效')?0:1;
+          const bm=(b.material===name&&b.status==='生效')?0:1;
+          return am-bm;
+        });
+      });
+      const stdItemSource=computed(()=>(currentStd.value?.itemList?.length?currentStd.value.itemList:DEFAULT_STD_ITEMS));
+      const makeSample=(no)=>({
+        id:uid(),sampleNo:no,sn:'',
+        standardId:currentStd.value?.id||'',standardCode:currentStd.value?.code||'',
+        itemResults:stdItemSource.value.map(it=>({
+          itemId:it.id||it.name,itemName:it.name,
+          itemType:it.itemType||'qualitative',
+          standardValue:fmtStdRange(it),
+          min:it.min??null,max:it.max??null,unit:it.unit||'',criteria:it.criteria||'',
+          actualValue:'',result:'',defectDescription:''
+        })),
+        overallResult:'pass'
+      });
+      /* 兼容历史已保存的样本数据，补齐项目类型等字段 */
+      const normalizeSavedSample=s=>({
+        ...s,
+        sn:s.sn||'',
+        itemResults:(s.itemResults||[]).map(r=>{
+          const itemType=r.itemType||(((r.min!==null&&r.min!==undefined)||(r.max!==null&&r.max!==undefined))?'quantitative':'qualitative');
+          let actualValue=r.actualValue;
+          if(itemType==='qualitative'&&actualValue!=='pass'&&actualValue!=='fail') actualValue=(r.result==='pass'||r.result==='fail')?r.result:'';
+          return {...r,itemType,min:r.min??null,max:r.max??null,unit:r.unit||'',criteria:r.criteria||'',
+            standardValue:r.standardValue||'—',actualValue};
+        })
+      });
+      /* 新建报告时默认生成多个样本（按任务抽样数，演示上限 6 个）；OQC/CQC 保持单样本 */
+      const freshSamples=task=>{
+        const n=reportEnabled.value?Math.min(Math.max(parseInt(task?.sampleSize,10)||3,2),6):1;
+        return Array.from({length:n},(_,k)=>makeSample('S'+(k+1)));
+      };
+      const openDetail=(row)=>{
+        currentTask.value=row;
+        /* 草稿 / 已提交报告优先恢复当时所用的检验标准 */
+        const savedStdId=row.samples?.[0]?.standardId||row.standardId||'';
+        const byId=savedStdId?store.standards.find(s=>s.id===savedStdId):null;
+        const matched=byId||store.standards.find(s=>s.material===row.materialName&&s.status==='生效')||null;
+        currentStd.value=matched;
+        prevStdId=matched?matched.id:'';
+        selectedStdId.value=prevStdId;
+        const hasSaved=reportEnabled.value
+          ? ((row.reportStatus==='draft'||row.reportStatus==='submitted')&&row.samples?.length)
+          : (row.status==='completed'&&row.samples?.length);
+        if(hasSaved){
+          samples.value=JSON.parse(JSON.stringify(row.samples)).map(normalizeSavedSample);
+        }else{
+          samples.value=freshSamples(row);
+        }
+        activeSampleIndex.value=0;
+        sampleView.value='single';
+        detailVisible.value=true;
+      };
+      const changeStd=async(id)=>{
+        if(detailCompleted.value){selectedStdId.value=prevStdId;return;}
+        const hasData=samples.value.some(s=>s.itemResults.some(r=>r.result!==''||
+          (r.actualValue!==''&&r.actualValue!==null&&r.actualValue!==undefined)||r.defectDescription));
+        if(hasData){
+          try{await ElMessageBox.confirm('切换检验标准将按新标准重新生成检验项目，已录入的结果会被清空。是否继续？','切换检验标准',{type:'warning',confirmButtonText:'确定',cancelButtonText:'取消'});}
+          catch(e){selectedStdId.value=prevStdId;return;}
+        }
+        currentStd.value=store.standards.find(s=>s.id===id)||null;
+        prevStdId=id;
+        samples.value=freshSamples(currentTask.value);
+        activeSampleIndex.value=0;
+        sampleView.value='single';
+      };
+      const addSample=()=>{samples.value.push(makeSample('S'+(samples.value.length+1)));activeSampleIndex.value=samples.value.length-1;};
+      const removeSample=i=>{if(samples.value.length<=1){ElMessage.warning('至少保留一个样本');return;}samples.value.splice(i,1);samples.value.forEach((s,j)=>s.sampleNo='S'+(j+1));if(activeSampleIndex.value>=samples.value.length)activeSampleIndex.value=samples.value.length-1;};
+      /* 通过「样本数」一次性增减样本，避免逐个点击添加 */
+      const setSampleCount=(n)=>{
+        if(detailCompleted.value)return;
+        const target=Math.max(1,Math.min(30,Number(n)||1));
+        const cur=samples.value.length;
+        if(target>cur){for(let k=cur;k<target;k++)samples.value.push(makeSample('S'+(k+1)));}
+        else if(target<cur)samples.value.splice(target);
+        if(activeSampleIndex.value>=samples.value.length)activeSampleIndex.value=samples.value.length-1;
+      };
+      const setItemResult=(id,r)=>{const it=activeSample.value?.itemResults.find(x=>x.itemId===id);if(it){it.result=r;updateOverall();}};
+      /* 汇总矩阵会同时改到非当前样本，因此每次变更同步重算全部样本结论 */
+      const updateOverall=()=>{samples.value.forEach(s=>{s.overallResult=s.itemResults.every(r=>r.result==='pass')?'pass':'fail';});};
+      /* 定性：下拉直接得出合格 / 不合格；定量：实测值按最小~最大值范围自动判定 */
+      const onQualitativeChange=row=>{
+        row.result=(row.actualValue==='pass'||row.actualValue==='fail')?row.actualValue:'';
+        updateOverall();
+      };
+      const onQuantitativeChange=row=>{
+        const v=row.actualValue;
+        if(v===''||v===null||v===undefined){row.result='';updateOverall();return;}
+        const num=Number(v);
+        if(Number.isNaN(num)){row.result='';updateOverall();return;}
+        const mn=(row.min===null||row.min===undefined)?Number.NEGATIVE_INFINITY:Number(row.min);
+        const mx=(row.max===null||row.max===undefined)?Number.POSITIVE_INFINITY:Number(row.max);
+        row.result=(num>=mn&&num<=mx)?'pass':'fail';
+        updateOverall();
+      };
+      const clearItemResult=row=>{row.actualValue='';row.result='';row.defectDescription='';updateOverall();};
+      const rangeText=row=>fmtStdRange({itemType:'quantitative',min:row.min,max:row.max,unit:row.unit});
+      const sampleTag=s=>{const r=sampleResult(s);return r==='pending'?'warning':r==='pass'?'success':'danger';};
+      const sampleText=s=>{const r=sampleResult(s);return r==='pending'?'待完成':r==='pass'?'合格':'不合格';};
+      /* 综合结果按「全部样本」实时判定，任一样本未完成即为待完成 */
+      const overallResult=computed(()=>{
+        if(!samples.value.length)return 'pending';
+        const rs=samples.value.map(sampleResult);
+        if(rs.some(r=>r==='pending'))return 'pending';
+        return rs.every(r=>r==='pass')?'pass':'fail';
+      });
+      const persistSamples=()=>{
+        const t=store.tasks.find(x=>x.id===currentTask.value.id);
+        if(!t) return null;
+        t.samples=JSON.parse(JSON.stringify(samples.value));
+        t.standardCode=currentStd.value?.code||'';
+        return t;
+      };
+      /* 中途保存：不要求填完，状态转「检验中」，弹窗保持打开可继续填写，下次打开自动回显 */
+      const saveDraft=()=>{
+        if(!currentTask.value)return;
+        const t=persistSamples(); if(!t)return;
+        t.reportStatus='draft';
+        if(t.status==='pending') t.status='inspecting';
+        t.result='';
+        store.save('tasks');
+        ElMessage.success(`草稿已保存（共 ${samples.value.length} 个样本），可继续填写或稍后再来`);
+      };
+      /* 提交报告：要求所有样本、所有项目录入完成，提交后锁定为只读 */
+      const submitReport=()=>{
+        if(!currentTask.value)return;
+        if(overallResult.value==='pending'){
+          const left=samples.value.filter(s=>sampleResult(s)==='pending').map(s=>s.sampleNo);
+          ElMessage.warning(`还有 ${left.length} 个样本未完成录入（${left.slice(0,5).join('、')}${left.length>5?' 等':''}），请完成全部样本后再提交报告`);
+          return;
+        }
+        const t=persistSamples(); if(!t)return;
+        t.status='completed';t.result=overallResult.value;t.reportStatus='submitted';
+        t.reportSubmittedAt=ymd();t.reportSubmittedBy='管理员';
+        store.save('tasks');
+        ElMessage.success('检验报告已提交，后续仅可查看，不允许变更');
+        detailVisible.value=false;
+      };
+      /* OQC/CQC 保持原有保存行为 */
+      const saveInspection=()=>{
+        if(!currentTask.value)return;
+        if(overallResult.value==='pending'){ElMessage.warning('请完成所有检验项目的结论录入后再保存');return;}
+        const t=persistSamples(); if(!t)return;
+        t.status='completed';t.result=overallResult.value;
+        if(reportEnabled.value) t.reportStatus='submitted';
+        store.save('tasks');ElMessage.success('检验记录保存成功');detailVisible.value=false;
+      };
+
+      /* ---------- 不合格记录 ---------- */
+      const uqSearch=ref(''),uqStatus=ref(''),uqDefect=ref(''),uqPage=ref(1),uqSize=ref(20);
+      const uqFiltered=computed(()=>{
+        let d=[...store.unqualified];
+        if(uqSearch.value){const k=uqSearch.value.toLowerCase();d=d.filter(r=>[r.recordNo,r.materialName].some(v=>(v||'').toLowerCase().includes(k)));}
+        if(uqStatus.value)d=d.filter(r=>r.status===uqStatus.value);
+        if(uqDefect.value)d=d.filter(r=>r.defectType===uqDefect.value);
+        return d;
+      });
+      const uqPaged=computed(()=>{const s=(uqPage.value-1)*uqSize.value;return uqFiltered.value.slice(s,s+uqSize.value);});
+      const uqDetailVisible=ref(false),uqCurrent=ref(null);
+      const openUqDetail=r=>{uqCurrent.value=r;uqDetailVisible.value=true;};
+
+      /* ---------- 评审处置 ---------- */
+      const mrbSearch=ref(''),mrbStatus=ref(''),mrbPage=ref(1),mrbSize=ref(20);
+      const mrbFiltered=computed(()=>{
+        let d=[...store.unqualified];
+        if(mrbSearch.value){const k=mrbSearch.value.toLowerCase();d=d.filter(r=>[r.recordNo,r.materialName].some(v=>(v||'').toLowerCase().includes(k)));}
+        if(mrbStatus.value)d=d.filter(r=>r.status===mrbStatus.value);
+        return d;
+      });
+      const mrbPaged=computed(()=>{const s=(mrbPage.value-1)*mrbSize.value;return mrbFiltered.value.slice(s,s+mrbSize.value);});
+      const reviewVisible=ref(false),reviewRow=ref(null),reviewForm=reactive({disposition:'',approver:'admin'});
+      const openReview=r=>{reviewRow.value=r;reviewForm.disposition='';reviewForm.approver='admin';reviewVisible.value=true;};
+      const submitReview=()=>{
+        if(!reviewForm.disposition){ElMessage.warning('请选择处置方式');return;}
+        const r=store.unqualified.find(x=>x.id===reviewRow.value.id);
+        if(r){r.disposition=reviewForm.disposition;r.approver=reviewForm.approver||'admin';r.applicant=r.reporter;r.status='approving';}
+        store.save('unqualified');ElMessage.success('已提交审批');reviewVisible.value=false;
+      };
+      const approveVisible=ref(false),approveRow=ref(null),approveForm=reactive({opinion:''});
+      const openApprove=r=>{approveRow.value=r;approveForm.opinion='';approveVisible.value=true;};
+      const submitApprove=(pass)=>{
+        const r=store.unqualified.find(x=>x.id===approveRow.value.id);if(!r)return;
+        if(pass){
+          r.status='approved';r.approvalOpinion=approveForm.opinion||'同意处置';
+          r.approvalFlow.push({id:uid(),step:(r.approvalFlow.length||0)+1,approver:r.approver,status:'approved',opinion:r.approvalOpinion,approveTime:ymd()});
+          // 回填质检单
+          if(r.taskId){const t=store.tasks.find(x=>x.id===r.taskId||x.taskNo.startsWith(r.taskId));if(t)t.disposition=r.disposition;}
+          ElMessage.success('审批通过');
+        }else{
+          r.status='rejected';
+          r.approvalFlow.push({id:uid(),step:(r.approvalFlow.length||0)+1,approver:r.approver,status:'rejected',opinion:approveForm.opinion,approveTime:ymd()});
+          ElMessage.warning('已驳回');
+        }
+        store.save('unqualified');store.save('tasks');approveVisible.value=false;
+      };
+
+      /* ---------- 基础数据 ---------- */
+      const basicSearch=ref(''),basicPage=ref(1),basicSize=ref(20);
+      const BASIC_CFG={
+        '/material/category':{title:'物料分类',subtitle:'Material Category',rows:()=>store.categories,cols:[
+          {prop:'code',label:'分类编码',width:130},{prop:'name',label:'分类名称',min:140},{prop:'parent',label:'上级分类',min:120},{prop:'level',label:'层级',width:90},{prop:'sort',label:'排序',width:80},{prop:'status',label:'状态',width:80}]},
+        '/material/list':{title:'物料清单',subtitle:'Material List',rows:()=>store.materials,cols:[
+          {prop:'code',label:'物料编码',width:130},{prop:'name',label:'物料名称',min:150},{prop:'category',label:'分类',width:110},{prop:'spec',label:'规格',width:110},{prop:'unit',label:'单位',width:70},{prop:'supplier',label:'供应商',min:180},{prop:'status',label:'状态',width:80}]},
+        '/material/supplier':{title:'供应商管理',subtitle:'Supplier Management',rows:()=>store.suppliers,cols:[
+          {prop:'code',label:'供应商编码',width:130},{prop:'name',label:'供应商名称',min:200},{prop:'city',label:'地区',width:90},{prop:'level',label:'等级',width:80},{prop:'contact',label:'联系人',min:180},{prop:'status',label:'状态',width:80}]},
+        '/standard/inspection':{title:'检验标准',subtitle:'Inspection Standard',rows:()=>store.standards,cols:[
+          {prop:'code',label:'标准编号',width:130},{prop:'name',label:'标准名称',min:200},{prop:'material',label:'适用物料',min:140},{prop:'items',label:'检验项数',width:100},{prop:'version',label:'版本',width:90},{prop:'type',label:'类型',width:90},{prop:'status',label:'状态',width:80}]},
+        '/standard/sampling':{title:'抽样规则',subtitle:'Sampling Rule',rows:()=>store.sampling,cols:[
+          {prop:'code',label:'规则编号',width:130},{prop:'aql',label:'AQL',width:90},{prop:'level',label:'检验水平',min:160},{prop:'type',label:'抽样类型',width:110},{prop:'batchRange',label:'批量范围',width:120},{prop:'sampleSize',label:'样本量',width:90},{prop:'status',label:'状态',width:80}]},
+      };
+      const basicConfig=computed(()=>BASIC_CFG[view.value]||null);
+      watch([view,basicSearch],()=>basicPage.value=1);
+      const basicFiltered=computed(()=>{
+        if(!basicConfig.value)return [];
+        let d=[...basicConfig.value.rows()];
+        if(basicSearch.value){const k=basicSearch.value.toLowerCase();d=d.filter(r=>Object.values(r).some(v=>String(v).toLowerCase().includes(k)));}
+        return d;
+      });
+      const basicPaged=computed(()=>{const s=(basicPage.value-1)*basicSize.value;return basicFiltered.value.slice(s,s+basicSize.value);});
+
+      /* ---------- 检验标准：新建 / 编辑 / 查看（多检验项目 · 定性/定量） ---------- */
+      const stdDialogVisible=ref(false), stdReadonly=ref(false), stdEditingId=ref(null);
+      const stdForm=reactive({code:'',name:'',material:'',type:'来料',version:'V1.0',status:'生效'});
+      const stdItems=ref([]);
+      const materialOptions=computed(()=>Array.from(new Set(store.materials.map(m=>m.name).filter(Boolean))));
+      const stdQualitativeCount=computed(()=>stdItems.value.filter(i=>i.itemType==='qualitative').length);
+      const stdQuantitativeCount=computed(()=>stdItems.value.filter(i=>i.itemType==='quantitative').length);
+      const openStdDialog=(row,readonly=false)=>{
+        stdReadonly.value=!!readonly;
+        stdEditingId.value=row?row.id:null;
+        if(row){
+          stdForm.code=row.code;stdForm.name=row.name;stdForm.material=row.material;
+          stdForm.type=row.type||'来料';stdForm.version=row.version||'V1.0';stdForm.status=row.status||'生效';
+          stdItems.value=JSON.parse(JSON.stringify(row.itemList||[]));
+        }else{
+          stdForm.code=`STD-${pad(store.standards.length+1,3)}`;
+          stdForm.name='';stdForm.material='';stdForm.type='来料';stdForm.version='V1.0';stdForm.status='生效';
+          stdItems.value=[cloneStdItem(STD_ITEM_POOL[0]),cloneStdItem(STD_ITEM_POOL[5])];
+        }
+        if(!stdItems.value.length) stdItems.value=[newStdItem()];
+        stdDialogVisible.value=true;
+      };
+      const addStdItem=()=>{stdItems.value.push(newStdItem());};
+      const removeStdItem=i=>{
+        if(stdItems.value.length<=1){ElMessage.warning('至少保留一个检验项目');return;}
+        stdItems.value.splice(i,1);
+      };
+      const onStdItemTypeChange=row=>{
+        if(row.itemType==='quantitative'){row.criteria='';}
+        else{row.min=null;row.max=null;row.unit='';}
+      };
+      const submitStd=()=>{
+        if(!stdForm.code.trim()){ElMessage.warning('请填写标准编号');return;}
+        if(!stdForm.name.trim()){ElMessage.warning('请填写标准名称');return;}
+        if(!stdForm.material){ElMessage.warning('请选择适用物料');return;}
+        if(!stdItems.value.length){ElMessage.warning('请至少添加一个检验项目');return;}
+        if(!stdEditingId.value&&store.standards.some(s=>s.code===stdForm.code.trim())){
+          ElMessage.warning('标准编号已存在，请更换');return;
+        }
+        const list=[];
+        for(let i=0;i<stdItems.value.length;i++){
+          const it=stdItems.value[i];
+          if(!it.name||!it.name.trim()){ElMessage.warning(`第 ${i+1} 行检验项目名称不能为空`);return;}
+          if(!['qualitative','quantitative'].includes(it.itemType)){ElMessage.warning(`第 ${i+1} 行请选择项目类型`);return;}
+          if(it.itemType==='quantitative'){
+            const mn=Number(it.min),mx=Number(it.max);
+            if(it.min===null||it.min===undefined||it.min===''||it.max===null||it.max===undefined||it.max===''||Number.isNaN(mn)||Number.isNaN(mx)){
+              ElMessage.warning(`第 ${i+1} 行为定量项目，请填写最小值和最大值`);return;
+            }
+            if(mn>mx){ElMessage.warning(`第 ${i+1} 行最小值不能大于最大值`);return;}
+            list.push({id:it.id||uid(),name:it.name.trim(),itemType:'quantitative',criteria:'',unit:(it.unit||'').trim(),min:mn,max:mx});
+          }else{
+            list.push({id:it.id||uid(),name:it.name.trim(),itemType:'qualitative',
+              criteria:(it.criteria||'').trim()||'合格 / 不合格',unit:'',min:null,max:null});
+          }
+        }
+        const payload={code:stdForm.code.trim(),name:stdForm.name.trim(),material:stdForm.material,
+          type:stdForm.type,version:stdForm.version||'V1.0',status:stdForm.status,items:list.length,itemList:list};
+        if(stdEditingId.value){
+          const s=store.standards.find(x=>x.id===stdEditingId.value);
+          if(s) Object.assign(s,payload);
+        }else{
+          store.standards.unshift({id:`std-${uid()}`,...payload});
+        }
+        store.save('standards');
+        ElMessage.success(stdEditingId.value?'检验标准已更新':'检验标准已创建');
+        stdDialogVisible.value=false;
+      };
+
+      /* ---------- 质量看板 ---------- */
+      const boardStats=computed(()=>[
+        {label:'检验任务总数',value:store.tasks.length,color:'#1890ff',bg:'rgba(24,144,255,.12)',icon:'Document'},
+        {label:'合格率',value:boardBase.value.passRate+'%',color:'#52c41a',bg:'rgba(82,196,26,.12)',icon:'CircleCheck'},
+        {label:'不合格',value:store.unqualified.filter(r=>r.status==='pending').length,color:'#ff4d4f',bg:'rgba(255,77,79,.12)',icon:'WarningFilled'},
+      ]);
+      const boardBase=computed(()=>{
+        const completed=store.tasks.filter(t=>t.status==='completed');
+        const passed=store.tasks.filter(t=>t.result==='pass').length;
+        const fail=store.tasks.filter(t=>t.result==='fail').length;
+        return {materials:store.materials.length,suppliers:store.suppliers.length,standards:store.standards.length,sampling:store.sampling.length,
+          completed:completed.length,total:store.tasks.length,
+          passRate:completed.length?Math.round(passed/completed.length*100):0,
+          failRate:completed.length?Math.round(fail/completed.length*100):0,
+          pendingUq:store.unqualified.filter(r=>r.status==='pending').length};
+      });
+      const typeStats=computed(()=>{
+        const cfg=[['incoming','来料检验'],['process','过程检验'],['finished','成品检验'],['shipping','出货检验'],['customer','客户检验']];
+        const colors=['#1890ff','#52c41a','#faad14','#722ed1','#13c2c2'];
+        return cfg.map(([t,name],i)=>{const all=store.tasks.filter(x=>x.type===t);const done=all.filter(x=>x.status==='completed').length;
+          return {name,count:all.length,completed:done,rate:all.length?Math.round(done/all.length*100):0,color:colors[i]};});
+      });
+
+      /* ---------- 质量报表 ---------- */
+      const reportMonth=ref(ym());
+      const reportData=computed(()=>{
+        const tasks=store.tasks.filter(t=>t.inspectDate.startsWith(reportMonth.value));
+        const completed=tasks.filter(t=>t.status==='completed').length;
+        const passed=tasks.filter(t=>t.result==='pass').length;
+        const fail=tasks.filter(t=>t.result==='fail').length;
+        return {total:tasks.length,completed,
+          passRate:completed?Math.round(passed/completed*100):0,failRate:completed?Math.round(fail/completed*100):0,
+          byType:{incoming:tasks.filter(t=>t.type==='incoming').length,process:tasks.filter(t=>t.type==='process').length,
+            finished:tasks.filter(t=>t.type==='finished').length,shipping:tasks.filter(t=>t.type==='shipping').length,customer:tasks.filter(t=>t.type==='customer').length},
+          unqualified:store.unqualified.filter(r=>r.reportDate.startsWith(reportMonth.value)).length};
+      });
+
+      return {
+        DICT,DEFECT_TYPES,DISPOSITION_MAP,UQ_STATUS_MAP,STD_TYPES,
+        view,collapsed,menu,currentTitle,nav,tip,resetData,todayStr,
+        appTheme,toggleTheme,
+        statusLabel,statusType,resultLabel,resultType,dispLabel,uqStatusLabel,uqStatusType,procLabel,procTag,
+        dashStats,recentTasks,
+        isQuality,inspType,inspTitle,inspSubtitle,isIncoming,isProcessType,reportEnabled,editableInsSelection,
+        insSearch,insStatus,insDateRange,insPage,insSize,insSelected,resetInsFilter,insFiltered,insPaged,handleInsSelection,batchPass,
+        failVisible,failForm,openFailDialog,submitFail,
+        detailVisible,currentTask,detailCompleted,detailTitle,samples,activeSampleIndex,activeSample,
+        sampleView,sampleDoneCount,setSampleCount,cellAt,matrixRows,snEnabled,
+        currentStd,selectedStdId,stdOptions,openDetail,changeStd,addSample,removeSample,setItemResult,
+        onQualitativeChange,onQuantitativeChange,clearItemResult,rangeText,
+        sampleTag,sampleText,overallResult,saveDraft,submitReport,saveInspection,
+        uqSearch,uqStatus,uqDefect,uqPage,uqSize,uqFiltered,uqPaged,uqDetailVisible,uqCurrent,openUqDetail,
+        mrbSearch,mrbStatus,mrbPage,mrbSize,mrbFiltered,mrbPaged,
+        reviewVisible,reviewRow,reviewForm,openReview,submitReview,approveVisible,approveRow,approveForm,openApprove,submitApprove,
+        basicSearch,basicPage,basicSize,basicConfig,basicFiltered,basicPaged,
+        stdDialogVisible,stdReadonly,stdEditingId,stdForm,stdItems,materialOptions,
+        stdQualitativeCount,stdQuantitativeCount,openStdDialog,addStdItem,removeStdItem,onStdItemTypeChange,submitStd,
+        boardStats,boardBase,typeStats,
+        reportMonth,reportData,
+      };
+    }
+  });
+  // 注册 Element Plus 图标（ PascalCase 组件，DOM 模板中用 <component :is> 引用）
+  for(const [name,comp] of Object.entries(ElementPlusIconsVue)) app.component(name,comp);
+  /* 中文语言包：MessageBox 的「确定 / 取消」、分页、日期选择器、Popconfirm 等按钮与提示统一中文。
+     若 CDN 未加载成功则退化为默认配置，此处另有各 MessageBox 的显式中文按钮文字兜底。 */
+  app.use(ElementPlus, window.ElementPlusLocaleZhCn ? { locale: window.ElementPlusLocaleZhCn } : {});
+  app.mount('#app');
+})();
+</script>
+</body>
+</html>
