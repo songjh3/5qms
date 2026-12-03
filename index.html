@@ -169,9 +169,11 @@
   .sample-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
   .sample-toolbar .dim{font-size:12px}
   .matrix-wrap{margin-bottom:14px}
-  .matrix-cell{display:flex;flex-direction:column;gap:4px;padding:2px 0}
-  .matrix-res{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .matrix-foot{margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--qms-text-secondary)}
+  .matrix-cell{display:flex;align-items:center;gap:6px;padding:1px 0;min-height:30px}
+  .matrix-cell .matrix-input{flex:1;min-width:0}
+  .matrix-cell .matrix-flag{flex-shrink:0}
+  .matrix-cell.is-fail .el-input__wrapper{box-shadow:0 0 0 1px #ff4d4f inset}
+
   /* 样本 SN 录入行（IPQC / FQC，非必填） */
   .sn-bar{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:8px 12px;background:var(--qms-muted-bg);border-radius:4px;flex-wrap:wrap}
   .sn-bar-label{font-weight:500;color:var(--qms-text);white-space:nowrap}
@@ -753,14 +755,14 @@
       <!-- 汇总录入：一屏录入全部样本的检验结果 -->
       <div v-if="reportEnabled && sampleView==='matrix' && samples.length" class="matrix-wrap">
         <el-table :data="matrixRows" border size="small">
-          <el-table-column prop="itemName" label="检验项目" width="130" fixed />
+          <el-table-column prop="itemName" label="检验项目" width="124" fixed />
           <el-table-column label="类型" width="70" align="center">
             <template #default="{row}">
               <el-tag v-if="row.isSnRow" type="info" size="small">选填</el-tag>
               <el-tag v-else :type="row.itemType==='quantitative'?'warning':'info'" size="small">{{ row.itemType==='quantitative'?'定量':'定性' }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="standardValue" label="判定标准" width="150" show-overflow-tooltip />
+          <el-table-column prop="standardValue" label="判定标准" width="140" show-overflow-tooltip />
           <el-table-column v-for="(s,i) in samples" :key="s.id" min-width="172">
             <template #header>
               <div style="display:flex;align-items:center;gap:6px;justify-content:center">
@@ -773,33 +775,28 @@
                 <el-input v-if="!detailCompleted" v-model="samples[i].sn" size="small" clearable placeholder="SN（选填）" />
                 <span v-else class="dim">{{ samples[i].sn || '未填写' }}</span>
               </div>
-              <div v-else-if="cellAt(i,row.itemIndex)" class="matrix-cell">
+              <div v-else-if="cellAt(i,row.itemIndex)" class="matrix-cell"
+                   :class="{'is-pass':cellAt(i,row.itemIndex).result==='pass','is-fail':cellAt(i,row.itemIndex).result==='fail'}"
+                   :title="row.itemType==='quantitative' && cellAt(i,row.itemIndex).result ? ('标准范围 '+rangeText(cellAt(i,row.itemIndex))) : ''">
                 <el-select v-if="row.itemType==='qualitative'" v-model="cellAt(i,row.itemIndex).actualValue" size="small"
-                           :disabled="detailCompleted" placeholder="合格/不合格" style="width:100%"
+                           class="matrix-input" :disabled="detailCompleted" placeholder="合格/不合格"
                            @change="onQualitativeChange(cellAt(i,row.itemIndex))">
                   <el-option label="合格" value="pass" />
                   <el-option label="不合格" value="fail" />
                 </el-select>
-                <el-input-number v-else v-model="cellAt(i,row.itemIndex).actualValue" size="small" :controls="false"
-                                 :disabled="detailCompleted" placeholder="实测值" style="width:100%"
-                                 @change="onQuantitativeChange(cellAt(i,row.itemIndex))" />
-                <div class="matrix-res">
-                  <el-tag v-if="cellAt(i,row.itemIndex).result==='pass'" type="success" size="small">合格</el-tag>
-                  <el-tag v-else-if="cellAt(i,row.itemIndex).result==='fail'" type="danger" size="small">不合格</el-tag>
-                  <span v-else class="dim" style="font-size:12px">待录入</span>
-                  <span v-if="row.itemType==='quantitative'" class="dim" style="font-size:11px">{{ rangeText(cellAt(i,row.itemIndex)) }}</span>
-                </div>
+                <template v-else>
+                  <el-input-number :model-value="cellAt(i,row.itemIndex).actualValue===''?null:cellAt(i,row.itemIndex).actualValue"
+                                   size="small" :controls="false" class="matrix-input" :disabled="detailCompleted" placeholder="实测值"
+                                   @update:model-value="v=>cellAt(i,row.itemIndex).actualValue=v"
+                                   @change="onQuantitativeChange(cellAt(i,row.itemIndex))" />
+                  <el-tag v-if="cellAt(i,row.itemIndex).result==='pass'" type="success" size="small" class="matrix-flag">合格</el-tag>
+                  <el-tag v-else-if="cellAt(i,row.itemIndex).result==='fail'" type="danger" size="small" class="matrix-flag">不合格</el-tag>
+                </template>
               </div>
               <span v-else class="dim">-</span>
             </template>
           </el-table-column>
         </el-table>
-        <div class="matrix-foot">
-          <span>综合结果：</span>
-          <el-tag v-if="overallResult==='pass'" type="success" size="small">合格</el-tag>
-          <el-tag v-else-if="overallResult==='fail'" type="danger" size="small">不合格</el-tag>
-          <el-tag v-else type="warning" size="small">待完成（需全部 {{ samples.length }} 个样本录入完毕）</el-tag>
-        </div>
       </div>
       <el-table v-if="(!reportEnabled || sampleView==='single') && activeSample" :data="activeSample.itemResults" border size="small">
         <el-table-column prop="itemName" label="检验项目" width="130" />
@@ -819,11 +816,10 @@
               <el-option label="不合格" value="fail" />
             </el-select>
             <div v-else>
-              <el-input-number v-model="row.actualValue" size="small" :controls="false" :disabled="detailCompleted"
-                               placeholder="录入实测值" style="width:100%" @change="onQuantitativeChange(row)" />
-              <div :class="['range-tip',{'danger':row.result==='fail'}]">
-                标准范围 {{ rangeText(row) }}<span v-if="row.result==='fail'"> · 超出范围，判定不合格</span>
-              </div>
+              <el-input-number :model-value="row.actualValue===''?null:row.actualValue" size="small" :controls="false"
+                               :disabled="detailCompleted" placeholder="录入实测值" style="width:100%"
+                               @update:model-value="v=>row.actualValue=v" @change="onQuantitativeChange(row)" />
+              <div v-if="row.result==='fail'" class="range-tip danger">超出标准范围 {{ rangeText(row) }}</div>
             </div>
           </template>
         </el-table-column>

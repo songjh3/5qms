@@ -1,3 +1,6 @@
 .workbuddy/
 Thumbs.db
 .DS_Store
+_edgeprof*/
+_*.png
+_*.js
